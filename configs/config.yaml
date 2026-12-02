@@ -1,13 +1,11 @@
 Andy:
   topfolder: 'D:/Project_PFC/Andy/sessions'
-  #topfolder: '/mnt/fk-fileserver/Project_PFC/Andy/sessions'
   Alldates: ['2019-07-17','2019-07-18','2019-07-19','2019-07-22','2019-07-23','2019-07-24','2019-07-25','2019-07-26'] #,'2019-07-29'] no video
   Allrules: ['Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4'] #,'2019-07-29'] no video]
   Decodingdates_PFC: ['2019-07-18','2019-07-19','2019-07-22','2019-07-23','2019-07-24','2019-07-26']
   Decodingdates_HC: []
   AlldatesReversal: ['2019-07-19','2019-07-22','2019-07-23','2019-07-24','2019-07-25']
   AlldatesSetshift: ['2019-07-26']
-  #AlldatesSecondReversal: ['2019-07-29'] no video
   sn_PFC: '18005117212'
   channames_PFC: [14, 222, 100] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
   channames_ACC: !!python/object/apply:numpy.arange [3000,5000] # Distance from tip - true depth is 6000-depth
@@ -22,7 +20,6 @@ Andy:
 
 Collin:
   topfolder: 'D:/Project_PFC/Collin/sessions'
-  #topfolder: '/mnt/fk-fileserver/Project_PFC/Collin/sessions'
   Alldates: ['2020-07-17','2020-07-18','2020-07-22','2020-07-23','2020-07-24','2020-07-28_concat','2020-07-29','2020-07-30_concat','2020-07-31','2020-08-03','2020-08-04_concat','2020-08-05_concat','2020-08-06']
   Allrules: ['Cue-Dots','Cue-Dots','Allo-Arm4','Allo-Arm4','Allo-Arm4','Allo-Arm4','Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines']
   Decodingdates_PFC: ['2020-07-24','2020-07-31','2020-08-03','2020-08-04_concat','2020-08-05_concat','2020-08-06']
@@ -48,7 +45,6 @@ Collin:
 
 Dave:
   topfolder: 'D:/Project_PFC/Dave/sessions'
-  #topfolder: '/mnt/fk-fileserver/Project_PFC/Dave/sessions'
   Alldates: ['2020-07-06','2020-07-07','2020-07-08','2020-07-09','2020-07-13','2020-07-14','2020-07-15','2020-07-16','2020-07-17_concat','2020-07-18','2020-07-22_concat','2020-07-23','2020-07-24_concat','2020-07-28_concat']
   Allrules: ['Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots']
   Decodingdates_PFC: []
@@ -73,7 +69,6 @@ Dave:
 
 Eric:
   topfolder: 'D:/Project_PFC/Eric/sessions'
-  #topfolder: '/mnt/fk-fileserver/Project_PFC/Eric/sessions'
   Alldates: ['2020-05-25_concat','2020-05-26','2020-05-27','2020-06-03_concat','2020-06-04','2020-06-05','2020-06-06','2020-06-08','2020-06-09_concat','2020-06-10','2020-06-11','2020-06-12','2020-06-15','2020-06-16_concat']#,'2020-06-17_concat'] #no sync signal recorded on spike glx
   Allrules: ['Allo-Arm2','Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots']
   Decodingdates_PFC: ['2020-05-25_concat','2020-05-27','2020-06-03_concat','2020-06-04','2020-06-05','2020-06-08','2020-06-09_concat','2020-06-10','2020-06-12','2020-06-15','2020-06-16_concat'] 
@@ -99,7 +94,6 @@ Eric:
 
 Felix:
   topfolder: 'D:/Project_PFC/Felix/sessions'
-  #topfolder: '/mnt/fk-fileserver/Project_PFC/Felix/sessions'
   Alldates: ['2020-11-04','2020-11-05','2020-11-06','2020-11-07','2020-11-08','2020-11-09','2020-11-10','2020-11-11','2020-11-12_concat'] #'2020-11-12_00','2020-11-12_01','2020-11-12_02'] 
   Allrules: ['Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4','Allo-Arm2'] 
   Decodingdates_PFC: ['2020-11-04','2020-11-05','2020-11-06','2020-11-07','2020-11-08','2020-11-09','2020-11-10','2020-11-11','2020-11-12_concat']
@@ -126,7 +120,6 @@ Felix:
 
 Ignacio:
   topfolder: 'D:/Project_PFC/Ignacio/sessions'
-  #topfolder: '/mnt/fk-fileserver/Project_PFC/Ignacio/sessions'
   Alldates: ['2021-02-23','2021-02-24_concat','2021-02-25_concat','2021-02-26','2021-02-27','2021-02-28','2021-03-01','2021-03-02','2021-03-03','2021-03-04','2021-03-05','2021-03-06','2021-03-08']
   Allrules: ['Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4']
   Decodingdates_PFC: ['2021-02-24_concat','2021-02-28','2021-03-01','2021-03-03','2021-03-04','2021-03-05','2021-03-06','2021-03-08']

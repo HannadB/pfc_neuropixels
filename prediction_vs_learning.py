@@ -57,12 +57,12 @@ arm_segments_index = [0,1,2,2,3,4]
 narms = len(posterior_segmentation)
 goalarms =[0,1] #only look at the two end arms (index 0 and 1 in this configuration)
 
-k = 'full' #full, start, arm or center
+k = 'center' #full, start, arm or center
 rules = ['Allo','Cue']
 
 #%% plot prediction and learning in one figure
 
-plotexamples = True
+plotexamples = False
 
 RECALCULATE=True #whether to calculate from scratch (time consuming)
 SAVE=False #save the results to the 'preprocessing' folder
