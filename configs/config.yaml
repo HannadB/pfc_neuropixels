@@ -1,0 +1,151 @@
+Andy:
+  topfolder: 'D:/Project_PFC/Andy/sessions'
+  #topfolder: '/mnt/fk-fileserver/Project_PFC/Andy/sessions'
+  Alldates: ['2019-07-17','2019-07-18','2019-07-19','2019-07-22','2019-07-23','2019-07-24','2019-07-25','2019-07-26'] #,'2019-07-29'] no video
+  Allrules: ['Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4'] #,'2019-07-29'] no video]
+  Decodingdates_PFC: ['2019-07-18','2019-07-19','2019-07-22','2019-07-23','2019-07-24','2019-07-26']
+  Decodingdates_HC: []
+  AlldatesReversal: ['2019-07-19','2019-07-22','2019-07-23','2019-07-24','2019-07-25']
+  AlldatesSetshift: ['2019-07-26']
+  #AlldatesSecondReversal: ['2019-07-29'] no video
+  sn_PFC: '18005117212'
+  channames_PFC: [14, 222, 100] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
+  channames_ACC: !!python/object/apply:numpy.arange [3000,5000] # Distance from tip - true depth is 6000-depth
+  channames_PLC: !!python/object/apply:numpy.arange [1500,3000]
+  channames_ILC: !!python/object/apply:numpy.arange [0,1500]
+  
+  channames_dorsal: !!python/object/apply:numpy.arange [2250,5000] # Distance from tip - true depth is 6000-depth
+  channames_ventral: !!python/object/apply:numpy.arange [0,2250]
+  tip_PFC: 6000
+  presleep: [20,20,20,20,20,20,20,20]
+  postsleep: [27,20,10,20,20,0,20,20]
+
+Collin:
+  topfolder: 'D:/Project_PFC/Collin/sessions'
+  #topfolder: '/mnt/fk-fileserver/Project_PFC/Collin/sessions'
+  Alldates: ['2020-07-17','2020-07-18','2020-07-22','2020-07-23','2020-07-24','2020-07-28_concat','2020-07-29','2020-07-30_concat','2020-07-31','2020-08-03','2020-08-04_concat','2020-08-05_concat','2020-08-06']
+  Allrules: ['Cue-Dots','Cue-Dots','Allo-Arm4','Allo-Arm4','Allo-Arm4','Allo-Arm4','Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines']
+  Decodingdates_PFC: ['2020-07-24','2020-07-31','2020-08-03','2020-08-04_concat','2020-08-05_concat','2020-08-06']
+  Decodingdates_HC: []
+  AlldatesSetshift: ['2020-07-22','2020-07-23','2020-07-24','2020-07-28_concat']
+  AlldatesReversal: ['2020-07-29'] #learned on '2020-07-29', followed by a bit of forgetting on '2020-07-30_concat'
+  AlldatesSecondSetshift: ['2020-07-31','2020-08-03','2020-08-04_concat','2020-08-05_concat','2020-08-06']
+  sn_HC: '18194823662'
+  sn_PFC: '18005118621'
+  channames_ripples: !!python/object/apply:numpy.arange [260,265] #255,259] #channel names for ripple detection - depth: 2560
+  channames_PFC: [64, 298, 148] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
+  channames_HC: !!python/object/apply:numpy.arange [2400,6000] 
+  channames_ACC: !!python/object/apply:numpy.arange [3500,5500] 
+  channames_PLC: !!python/object/apply:numpy.arange [2500,3500]
+  channames_ILC: !!python/object/apply:numpy.arange [500,2500]
+  
+  channames_dorsal: !!python/object/apply:numpy.arange [3000,5500] 
+  channames_ventral: !!python/object/apply:numpy.arange [500,3000]
+  tip_PFC: 6750
+  
+  presleep: [20,0,20,20,20,20,20,20,20,20,20,20,20]
+  postsleep: [20,0,0,20,20,20,20,20,0,20,20,20,20]
+
+Dave:
+  topfolder: 'D:/Project_PFC/Dave/sessions'
+  #topfolder: '/mnt/fk-fileserver/Project_PFC/Dave/sessions'
+  Alldates: ['2020-07-06','2020-07-07','2020-07-08','2020-07-09','2020-07-13','2020-07-14','2020-07-15','2020-07-16','2020-07-17_concat','2020-07-18','2020-07-22_concat','2020-07-23','2020-07-24_concat','2020-07-28_concat']
+  Allrules: ['Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots']
+  Decodingdates_PFC: []
+  Decodingdates_HC: []
+  AlldatesSetshift: ['2020-07-08','2020-07-09','2020-07-13','2020-07-14','2020-07-15','2020-07-16','2020-07-17_concat','2020-07-18','2020-07-22_concat','2020-07-23']
+  AlldatesReversal: ['2020-07-24_concat','2020-07-28_concat']
+  sn_HC: '18005117581'
+  sn_PFC: '18005118612'
+  channames_ripples: !!python/object/apply:numpy.arange [264,270] # channel names for ripple detection - depth: 2660
+  channames_PFC: [64,'nan','nan'] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
+  channames_HC: !!python/object/apply:numpy.arange [2000,5000] #clusters are around 3000
+  channames_ACC: !!python/object/apply:numpy.arange [3500,5500] # From histology only the ACC is found - probe was too posterior
+  channames_PLC: []
+  channames_ILC: []
+  
+  channames_dorsal: !!python/object/apply:numpy.arange [3500,5500] # Distance from tip - true depth is 6000-depth
+  channames_ventral: []
+  tip_PFC: 6500
+    
+  presleep:  [20,20,20,20,20,20,20,20,20,0,20,20,20,20]
+  postsleep: [20,20,20,20,20,0,20,20,0,20,20,20,20,20]
+
+Eric:
+  topfolder: 'D:/Project_PFC/Eric/sessions'
+  #topfolder: '/mnt/fk-fileserver/Project_PFC/Eric/sessions'
+  Alldates: ['2020-05-25_concat','2020-05-26','2020-05-27','2020-06-03_concat','2020-06-04','2020-06-05','2020-06-06','2020-06-08','2020-06-09_concat','2020-06-10','2020-06-11','2020-06-12','2020-06-15','2020-06-16_concat']#,'2020-06-17_concat'] #no sync signal recorded on spike glx
+  Allrules: ['Allo-Arm2','Allo-Arm2','Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots']
+  Decodingdates_PFC: ['2020-05-25_concat','2020-05-27','2020-06-03_concat','2020-06-04','2020-06-05','2020-06-08','2020-06-09_concat','2020-06-10','2020-06-12','2020-06-15','2020-06-16_concat'] 
+  Decodingdates_HC: ['2020-06-03_concat','2020-06-10']
+  AlldatesReversal: ['2020-05-25_concat']
+  AlldatesSetshift: ['2020-06-03_concat','2020-06-04','2020-06-05','2020-06-06','2020-06-08','2020-06-09_concat','2020-06-10','2020-06-11']
+  AlldatesSecondReversal: ['2020-06-15','2020-06-16_concat','2020-06-17_concat']
+  sn_HC: '18005117581'
+  sn_PFC: '18005118612'
+  channames_ripples: !!python/object/apply:numpy.arange [379,384] #channel names for ripple detection - depth: 3820
+  channames_PFC: [88, 348, 198] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
+  channames_HC: !!python/object/apply:numpy.arange [2000,5000] #clusters are between 2000 and 3000
+  channames_ACC: !!python/object/apply:numpy.arange [4000,5500] #Distance from tip - true depth is 6000-depth
+  channames_PLC: !!python/object/apply:numpy.arange [3000,4000]
+  channames_ILC: !!python/object/apply:numpy.arange [1000,3000]
+  
+  channames_dorsal: !!python/object/apply:numpy.arange [3500,5500] # Distance from tip - true depth is 6000-depth
+  channames_ventral: !!python/object/apply:numpy.arange [1000,3500]
+  tip_PFC: 7250
+  
+  presleep:  [20,20,0,0,0,0,0,0,0,0,0,0,0,0]
+  postsleep: [20,20,0,0,0,0,0,0,0,0,0,0,0,0]
+
+Felix:
+  topfolder: 'D:/Project_PFC/Felix/sessions'
+  #topfolder: '/mnt/fk-fileserver/Project_PFC/Felix/sessions'
+  Alldates: ['2020-11-04','2020-11-05','2020-11-06','2020-11-07','2020-11-08','2020-11-09','2020-11-10','2020-11-11','2020-11-12_concat'] #'2020-11-12_00','2020-11-12_01','2020-11-12_02'] 
+  Allrules: ['Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4','Allo-Arm2'] 
+  Decodingdates_PFC: ['2020-11-04','2020-11-05','2020-11-06','2020-11-07','2020-11-08','2020-11-09','2020-11-10','2020-11-11','2020-11-12_concat']
+  Decodingdates_HC: ['2020-11-08']
+  AlldatesInitial: ['2020-11-04','2020-11-05']
+  AlldatesReversal: ['2020-11-06','2020-11-07','2020-11-08','2020-11-09','2020-11-10']
+  AlldatesSetshift: ['2020-11-11','2020-11-12_00']
+  AlldatesSecondReversal: ['2020-11-12_01','2020-11-12_02']
+  sn_HC: '18194819721'
+  sn_PFC: '18194819192'
+  channames_ripples: !!python/object/apply:numpy.arange [12,18] #channel names for ripple detection -depth: 4100
+  channames_PFC: [20, 222, 129] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
+  channames_HC: !!python/object/apply:numpy.arange [2400,6000] #clusters are around 3000
+  channames_ACC: !!python/object/apply:numpy.arange [3000,5120] #Distance from tip - true depth is 6000-depth
+  channames_PLC: !!python/object/apply:numpy.arange [1500,3000]
+  channames_ILC: !!python/object/apply:numpy.arange [1000,1500]
+  
+  channames_dorsal: !!python/object/apply:numpy.arange [2250,5120] 
+  channames_ventral: !!python/object/apply:numpy.arange [1000,2250]
+  tip_PFC: 6000
+  
+  presleep: [20,20,20,20,20,20,20,20,20]
+  postsleep: [60,60,60,30,60,60,0,60,0] #last post-sleep is actually 30 minutes, but no pulses were detected on either of the probe, so data not usable
+
+Ignacio:
+  topfolder: 'D:/Project_PFC/Ignacio/sessions'
+  #topfolder: '/mnt/fk-fileserver/Project_PFC/Ignacio/sessions'
+  Alldates: ['2021-02-23','2021-02-24_concat','2021-02-25_concat','2021-02-26','2021-02-27','2021-02-28','2021-03-01','2021-03-02','2021-03-03','2021-03-04','2021-03-05','2021-03-06','2021-03-08']
+  Allrules: ['Allo-Arm2','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Lines','Cue-Dots','Cue-Dots','Cue-Dots','Cue-Dots','Allo-Arm4']
+  Decodingdates_PFC: ['2021-02-24_concat','2021-02-28','2021-03-01','2021-03-03','2021-03-04','2021-03-05','2021-03-06','2021-03-08']
+  Decodingdates_HC: ['2021-02-24_concat','2021-02-25_concat','2021-02-26','2021-02-27','2021-02-28','2021-03-01','2021-03-02','2021-03-03','2021-03-04','2021-03-05','2021-03-06','2021-03-08']
+  AlldatesSetshift: ['2021-02-24_concat','2021-02-25_concat','2021-02-26','2021-02-27','2021-02-28','2021-03-01']
+  AlldatesReversal: ['2021-03-02','2021-03-03','2021-03-04','2021-03-05','2021-03-06']
+  AlldatesSecondSetshift: ['2021-03-08']
+  sn_HC: '18194819721'
+  sn_PFC: '18194819192'
+  channames_ripples: !!python/object/apply:numpy.arange [334,338] #channel numbers for ripple detection - depth 3360
+  channames_PFC: [378, 188, 99] #channel numbers (not depth!) from the middle of the ACC, PLC and ILC respectively
+  channames_HC: !!python/object/apply:numpy.arange [2500,6000] #clusters spread between 2000 and 5000 - CA1 most likely between 2980 and 3100 (35 clusters in one session)
+  channames_ACC: !!python/object/apply:numpy.arange [2500,5120] #Distance from tip - true depth is 5500-depth (HC was inserted 6mm deep)
+  channames_PLC: !!python/object/apply:numpy.arange [1300,2500]
+  channames_ILC: !!python/object/apply:numpy.arange [0,1300]
+  
+  channames_dorsal: !!python/object/apply:numpy.arange [1900,5120] 
+  channames_ventral: !!python/object/apply:numpy.arange [0,1900]
+  tip_PFC: 5650
+  
+  presleep:  [0, 20,20,20,20,20,20,20,20,20,20,20,20]
+  postsleep: [15,60,60,60,60,60,60,60,60,60,60,60,60]

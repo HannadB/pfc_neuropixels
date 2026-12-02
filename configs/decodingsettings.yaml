@@ -1,0 +1,96 @@
+PFC:
+    # select spike data
+    amp_threshold: 50.  # uV, only use spikes with maximum amplitude larger than this threshold
+    feature_names: ['ChannelID','Amplitude','Slope','Positive_peak','Distance_to_pos_peak']
+    feature_selection: ['True','True','True','True','True']
+    feat_bw: [10,30,10,20,2] # bandwidth for depth, amplitude, slope and positive component
+    
+    Nchannels: 384
+    
+    # set kernel bandwidths and compression for encoding
+    pos_bw: 5.0  # cm, default spatial kernel bandwidth
+    compression: 1.0  # kernel density compression Mahalanobis distance threshold
+    
+    # set evaluation grid resolution
+    fine_grid_resolution: 1.0  # cm, spatial grid used to build squared distance matrix
+    grid_resolution: 5.0  # cm, spatial grid for decoding (should be multiple of fine grid)
+    
+    # set behavior options
+    stim_sampling_frequency: 25.0  # Hz, sampling frequency of position tracking
+    speed_threshold: 15. #only use data when animal runs faster than speed threshold for building encoding model
+    immo_speed_threshold: 5. #Use this for determining periods of immobility, for detecting putative replay events
+    
+    # set decoding options
+    decode_bin: 0.1  # seconds, bin size for run decoding
+    decode_bin_replay: 0.02  # bin size for decoding replay events
+    
+    # set parameters of maze
+    armlength: 60  # the length of each arm in cm
+    narms: 4  # number of arms
+    
+    traject_options: {
+        nodes: ['P1','C','P2','P3','P4'], #['center', 'platform1', 'platform2', 'platform3', 'platform4'],
+        particle_dx: 1., # cm
+        pswap: 0.1,
+        stepsize: 5,
+        interp_bw: 1., # bandwidth for kernel density estimation of likelihood at particle locations 
+        nparticles: 1000, # number of particles
+        nshuffles: 250, # number of shuffles to perform
+        posterior_bandwidth: 2.5, # kernel bandwidth to compute posteriors from particle distribution
+        shuffle_keep_posterior: False, # whether or not to keep the particle filter posteriors for all shuffles
+        metrics: [ # distance metrics to compare fit with original likelihoods 
+            'mean variance',
+            'similarity',
+            'hellinger',
+            'weighted rms',
+            'weighted distance',
+            'bhattacharyya coefficient']  }
+  
+HC:
+    # select spike data
+    amp_threshold: 50.  # uV, only use spikes with maximum amplitude larger than this threshold
+    feature_names: ['Depth','Amplitude','Slope','Positive_peak','Distance_to_pos_peak']
+    feature_selection: ['True','True','True','False','False']
+    feat_bw: [10,30,10,20,2] # bandwidth for depth, amplitude, slope and positive component
+
+    Nchannels: 384
+        
+    # set kernel bandwidths and compression for encoding
+    pos_bw: 5.0  # cm, default spatial kernel bandwidth
+    compression: 1.0  # kernel density compression Mahalanobis distance threshold
+    
+    # set evaluation grid resolution
+    fine_grid_resolution: 1.0  # cm, spatial grid used to build squared distance matrix
+    grid_resolution: 5.0  # cm, spatial grid for decoding (should be multiple of fine grid)
+    
+    # set behavior options
+    stim_sampling_frequency: 25.0  # Hz, sampling frequency of position tracking
+    speed_threshold: 15. #only use data when animal runs faster than speed threshold for building encoding model
+    immo_speed_threshold: 5. #Use this for determining periods of immobility, for detecting putative replay events
+    
+    # set decoding options
+    decode_bin: 0.1  # seconds, bin size for run decoding
+    decode_bin_replay: 0.02  # bin size for decoding replay events
+    
+    # set parameters of maze
+    armlength: 60  # the length of each arm in cm
+    narms: 4  # number of arms
+    
+    traject_options: {
+        nodes: ['P1','C','P2','P3','P4'], #['center', 'platform1', 'platform2', 'platform3', 'platform4'],
+        particle_dx: 1., # cm
+        pswap: 0.1,
+        stepsize: 5,
+        interp_bw: 1., # bandwidth for kernel density estimation of likelihood at particle locations 
+        nparticles: 1000, # number of particles
+        nshuffles: 250, # number of shuffles to perform
+        posterior_bandwidth: 2.5, # kernel bandwidth to compute posteriors from particle distribution
+        shuffle_keep_posterior: False, # whether or not to keep the particle filter posteriors for all shuffles
+        metrics: [ # distance metrics to compare fit with original likelihoods 
+            'mean variance',
+            'similarity',
+            'hellinger',
+            'weighted rms',
+            'weighted distance',
+            'bhattacharyya coefficient']   }
+
