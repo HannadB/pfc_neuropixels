@@ -329,8 +329,8 @@ if RECALCULATE:
             print(animal+', session '+str(SESSION)+'/'+str(len(params['Decodingdates_'+region]))+' done')      
 
 statsfolder = 'preprocessed/'
-filename = statsfolder + ("predictive_spikerates_HPC.pkl" if region == 'PFC'
-                          else "HCpredictive_spikerates_HPC.pkl")
+filename = statsfolder + ("predictive_spikerates.pkl" if region == 'PFC'
+                          else "HCpredictive_spikerates.pkl")
 
 # save the obtained lists
 if SAVE:

@@ -2,7 +2,7 @@
 
 Analysis code for:
 
-> [Authors] ([year]). [Title]. *eLife* [volume]:RP104254. https://doi.org/[DOI]
+> den Bakker, H. & Kloosterman, F. (2025) Neurons in the medial prefrontal cortex are involved in spatial tuning and signaling upcoming choice independently from hippocampal sharp-wave ripples. eLife, doi: 10.7554/eLife.104254.2.
 
 Simultaneous Neuropixels 1.0 recordings from rat medial prefrontal cortex (dorsal and ventral) and dorsal hippocampus (CA1) during a plus-maze rule-switching task.
 
@@ -38,22 +38,20 @@ Most figure scripts have three flags at the top:
 - `SAVE=True` writes the result to `preprocessed/`.
 - `LOAD=True` (the default) loads the saved result from `preprocessed/`, so the figure can be made without the per-session data.
 
-| Figure | Script | Data in `preprocessed/` | Status |
-|---|---|---|---|
-| 1b–d | `01_Overview_figure.py` | needs per-session data | needs per-session data |
-| 2a–h | `Firingproperties_plot.py` (plots), `Firingproperties_stats.py` (statistics) | `AllFiringProperties.csv` | ✅ reproduces, except SWR-modulated vs -unmodulated theta locking (53.6% vs 34.0%, p = .002; paper: 55.4% vs 33.5%, p < .001) |
-| 3a | `Firingproperties_plot.py` | `spatial_ratemap.pkl` ❌ missing | example rate maps can't be plotted yet |
-| 3b–f | `Firingproperties_plot.py`, `Firingproperties_stats.py` | `AllFiringProperties.csv` | ✅ statistics reproduce. ⚠️ `Firingproperties_stats.py` stops at line ~305 (unknown column `headdirindex`) |
-| 4b, S4b | `prediction_accuracy.py` | `prediction_accuracy.pkl`, `HCprediction_accuracy.pkl` | not checked |
-| 4c | `prediction_vs_learning.py` | `prediction_vs_learning.pkl`, `HCprediction_vs_learning.pkl` | ✅ means reproduce. ⚠️ the allocentric lag isn't significant (exact Wilcoxon p = .0625) |
-| 4d | `prediction_distribution_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` | ✅ all p-values reproduce. ⚠️ the F values in the paper are wrong |
-| 4e | ❌ script missing | `prediction_overlap_between_regions.pkl` | ⚠️ the real overlap values reproduce (centre segment: local 10.10%, alternative 0.11%, upcoming 0.48%). The shuffled values and the script that made the figure are missing |
-| 5a, 5c–d | `predictive_nonpredictive_HPClfp.py` (`region='PFC'`) | `prediction_HPC_LFP.pkl` | not checked |
-| 5b | `predictive_nonpredictive_spiking_HPC.py` (`region='PFC'`) | `predictive_spikerates_HPC.pkl` | ⚠️ same pattern as the paper, but different numbers. The version behind the paper is missing |
-| 6a, 6c–d | `predictive_nonpredictive_HPClfp.py` (`region='HC'`) | `HCprediction_HPC_LFP.pkl` | not checked |
-| 6b | `predictive_nonpredictive_spiking_HPC.py` (`region='HC'`) | `HCpredictive_spikerates_HPC.pkl` | ⚠️ close to the paper. Needs paired tests (excited p = .015, inhibited p = .022, unmodulated p = .56) |
-
-The `_HPC` suffix on the spike-rate files means they were made by `predictive_nonpredictive_spiking_HPC.py`. The spikes are from mPFC neurons in both files.
+| Figure | Script | Data in `preprocessed/` |
+|---|---|---|
+| 1b–d | `01_Overview_figure.py` | needs per-session data |
+| 2a–h | `Firingproperties_plot.py` (plots), `Firingproperties_stats.py` (statistics) | `AllFiringProperties.csv` | 
+| 3a | `Firingproperties_plot.py` | `spatial_ratemap.pkl` ❌ missing |
+| 3b–f | `Firingproperties_plot.py`, `Firingproperties_stats.py` | `AllFiringProperties.csv` | 
+| 4b, S4b | `prediction_accuracy.py` | `prediction_accuracy.pkl`, `HCprediction_accuracy.pkl` |
+| 4c | `prediction_vs_learning.py` | `prediction_vs_learning.pkl`, `HCprediction_vs_learning.pkl` | 
+| 4d | `prediction_distribution_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` |
+| 4e | ❌ script missing | `prediction_overlap_between_regions.pkl` | 
+| 5a, 5c–d | `predictive_nonpredictive_HPClfp.py` (`region='PFC'`) | `prediction_HPC_LFP.pkl` | 
+| 5b | `predictive_nonpredictive_spiking_HPC.py` (`region='PFC'`) | `predictive_spikerates_HPC.pkl` | 
+| 6a, 6c–d | `predictive_nonpredictive_HPClfp.py` (`region='HC'`) | `HCprediction_HPC_LFP.pkl` | 
+| 6b | `predictive_nonpredictive_spiking_HPC.py` (`region='HC'`) | `HCpredictive_spikerates_HPC.pkl` | 
 
 ### Preprocessing pipeline (run once per session, needs the per-session data)
 

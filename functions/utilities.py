@@ -6,7 +6,6 @@ import scipy.signal as scipysignal
 import numpy as np
 import yaml
 from fklab.io import spikeGLX
-from spikeinterface.extractors import read_spikeglx
 from sklearn.isotonic import IsotonicRegression
 from fklab.io.neuralynx.nlx_sync import nlx_start_recording_time
 import fklab.signals.filter.filter as fklabfilter
@@ -16,7 +15,6 @@ import fklab.segments
 import math
 from fklab.signals.time_alignment import TimeAlignment
 import matplotlib.pyplot as plt
-import cv2
 import scipy
 import pandas as pd
 import fklab.statistics.circular.circular as circstats
@@ -302,6 +300,7 @@ class HiddenPrints:
         sys.stdout = self._original_stdout
         
 def get_channel_depth(chan,path,filenr):
+    from spikeinterface.extractors import read_spikeglx  # only needed for raw .ap.bin files (preprocessing)
     with HiddenPrints():
         recording = read_spikeglx(folder_path=path,stream_id='imec'+str(filenr)+'.ap')
     
@@ -654,6 +653,7 @@ def flipangle(startarm,endarm,angle,maze,plotexamples,**kwargs):
             row = np.argmin(abs((trialtime[0] + PLOT)-trialtime))
             #if ~np.isnan(newangle[row]):
             framesecond = trialtime[0]-zerotime + PLOT
+            import cv2  # only needed to plot video examples
             cam = cv2.VideoCapture(folder+"neuralynx/VT1.mpg")
             fps = cam.get(cv2.CAP_PROP_FPS) #frames per second
             frame_no = int(framesecond*fps)  #frame number
