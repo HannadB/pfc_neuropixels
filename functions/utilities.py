@@ -23,7 +23,6 @@ import fklab.statistics.circular.circular as circstats
 #import h5py 
 import pickle
 import scipy.stats as scistats
-import fklab.radon as radon
 import fklab.statistics.distances
 from math import sin, cos
 import fklab.statistics.information as fklabinfo
@@ -393,41 +392,6 @@ def isotonic_line_fitting(posterior,time_vector,grid_vector_lims,weights_thresho
     
     return TRAJEC, score,weight, plottedline
 
-
-def radon_line_fitting(posterior,time_vector,grid_vector_lims,weights_threshold=[0,0]):
-    
-    scores = []
-    plottedlines=[]
-    weights=[]
-
-    for TRAJEC in range(len(grid_vector_lims)):
-        newposterior = posterior[:,grid_vector_lims[TRAJEC]] #select only the posterior probabilities within this trajectory
-        newposterior = fklab.radon.local_integrate( newposterior, n=3, axis=1)
-        
-        weighttraject = np.max(newposterior,axis=1)
-        keepbins = np.flatnonzero(weighttraject>weights_threshold[1])
-        if len(keepbins)<weights_threshold[0]:
-            scores.append( 0 )
-            weights.append( np.mean( weighttraject) )
-            plottedlines.append( [np.nan] * len(time_vector) )
-        else:
-            pos_bins = np.arange(len(grid_vector_lims[TRAJEC])+1) #change the positions so that they are just 1-N (a jump from 60 to 180 for example, should just be +1)
-            pos_vector = (pos_bins[0:-1] + pos_bins[1:])/2.
-            r = radon.RadonTransform( interpolation='Linear', constraint='X', pad='Median'  ) #oversampling=8, 
-            (slope, intercept), score, (_, _, _, _, _), _ = r.fit_line( newposterior, x=time_vector, y = pos_vector)
-            plottedline = time_vector * slope + intercept
-            #plottedline = np.delete(plottedline, np.vstack((np.argwhere(plottedline>pos_vector[-1]),np.argwhere(plottedline<0) )) ) #delete the outer limits
-            
-            scores.append( score )
-            plottedlines.append( plottedline )
-            weights.append( np.mean( weighttraject) )
-            
-    TRAJEC = np.argmax(np.vstack(scores)*np.vstack(weights))
-    score = scores[TRAJEC]
-    weight = weights[TRAJEC]
-    plottedline = plottedlines[TRAJEC]
-    
-    return TRAJEC,score,weight,plottedline
 
 def get_turningpoint(xypostrial, areastrial,timetrial):
     

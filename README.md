@@ -24,17 +24,11 @@ conda activate pfc_neuropixels
 
 The Kloosterman lab toolbox `fklab` (v1.11.0) is included in the `fklab/` folder, so it doesn't need to be installed separately (see `fklab/README.md`).
 
-**Linux/macOS only:** build the compiled Radon transform once. On Windows, a prebuilt version for Python 3.7 is already included.
-
-```
-python setup.py build_ext --inplace
-```
-
 To use Spyder in this environment: `conda install -c conda-forge spyder`.
 
 Run every script from the repository root, for example `python Firingproperties_stats.py`. Paths to `configs/`, `preprocessed/` and `fklab/` are relative to the root. In Spyder, set the working directory to the repository folder.
 
-The figure scripts run with the files in `preprocessed/`. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
+The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
 
 ## Figure → script → data
 
@@ -71,7 +65,7 @@ Run each step from the repository root as a module, for example `python -m funct
 | `functions/construct_graph_maze.py` | linearises positions on the plus maze |
 | `functions/decoding.py` | trains the clusterless Bayesian decoder and decodes position |
 | `functions/save_decoded_trials_trajectories.py` | saves decoded trials per trajectory |
-| `functions/save_trials_ripples_replay.py` | saves trials, SWRs and decoded segments (`decoded_trials.pkl`) |
+| `functions/save_trials_ripples_decoded.py` | saves trials, SWRs and decoded segments (`decoded_trials.pkl`) |
 | `functions/save_thetaphasepertrial.py` | saves the hippocampal theta phase per trial |
 | `Firingproperties_csv.py` | computes all per-cluster properties → `preprocessed/AllFiringProperties.csv` |
 
