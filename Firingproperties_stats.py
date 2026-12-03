@@ -299,59 +299,7 @@ print(' ')
 #%%
 print('*********head direction tuning ********************************')
 
-#we want to look at the p-values of less than 0.05, but only for r-values that are positive
-#therefore, change the df so that the negative r-values all have p-values of 1
-dfpos = df.copy()
-dfpos['headdir_pval'][np.flatnonzero(df['headdirindex'].values<0 )]=1
-dfpos['headdir_pval'][np.flatnonzero(df['headdir_pval_allo'].values<0.05 )]=1
-
-dfneg = df.copy()
-dfneg['headdir_pval'][np.flatnonzero(df['headdirindex'].values>0 )]=1
-dfneg['headdir_pval'][np.flatnonzero(df['headdir_pval_allo'].values<0.05 )]=1
-
-print('--- predictive clusters ---')
-M,SEM,tteststr = utilities.getstats(dfpos,'headdir_pval',[HCindex,PFCindex],statstype='perc',threshold=['<',0.05]) 
-print('(hippocampus: '+M[0]+'% of clusters, '+SEM[0]+', mPFC: '+M[1]+'% of clusters, '+SEM[1]+', '+tteststr+')')
-print(' ')
-#difference between PFC subregions        
-M,SEM,tteststr = utilities.getstats(dfpos,'headdir_pval',[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05]) 
-print("difference between subregions: ")
-print('dorsal: '+M[0]+'% of clusters, '+SEM[0]+', ventral: '+M[1]+'% of clusters, '+SEM[1]+'; '+tteststr)
-print(' ')
-
-print('--- anti-predictive clusters ---')
-M,SEM,tteststr = utilities.getstats(dfneg,'headdir_pval',[HCindex,PFCindex],statstype='perc',threshold=['<',0.05]) 
-print('(hippocampus: '+M[0]+'% of clusters, '+SEM[0]+', mPFC: '+M[1]+'% of clusters, '+SEM[1]+', '+tteststr+')')
-print(' ')
-
-#difference between PFC subregions        
-M,SEM,tteststr = utilities.getstats(dfneg,'headdir_pval',[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05]) 
-print("difference between subregions: ")
-print('dorsal: '+M[0]+'% of clusters, '+SEM[0]+', ventral: '+M[1]+'% of clusters, '+SEM[1]+'; '+tteststr)
-print(' ')
-
-# only look at the positive/negative predictive indexes that were not significantly biased toward North or South
-predictioncells = np.intersect1d(np.flatnonzero(df['headdir_pval_allo']>0.05),
-                                np.flatnonzero(df['headdirindex']>0))
-antipredictioncells = np.intersect1d(np.flatnonzero(df['headdir_pval_allo']>0.05),
-                                np.flatnonzero(df['headdirindex']<0))
-predictiontypes = ['prediction','antiprediction']
-tempregions = ['PFC','dorsal','ventral']
-
-for p in predictiontypes:
-    print(p+' clusters:')
-    for r in tempregions:
-
-        temp_e = np.intersect1d( vars()[p+'cells'],vars()[r+'_excited'] )
-        temp_i = np.intersect1d( vars()[p+'cells'],vars()[r+'_inhibited'] )
-        temp_u = np.intersect1d( vars()[p+'cells'],vars()[r+'_unmodulated'] )
-        
-        M,SEM,tteststr=utilities.getstats(df,'headdirindex',index=[temp_e,temp_i,temp_u],statstype='mean',returnstring=True)   
-        print('('+r+', head direction spiking index, SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr+')')
-    print(' ')
-    
-    
-#%% directional selectivity - max of three categories
+# directional selectivity - max of three categories
 
 allpl = ['pred','allo','ego']
 
@@ -403,20 +351,6 @@ for pl in allpl:
         print(subregions[SUB]+', SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr)
     print(' ')
 
-#%% absolute values
-print('--- absolute values ---')
-predictioncells = np.flatnonzero(df['headdir_pval_allo']>0.05)
-
-for sub in subregions:
-
-    temp_e = np.intersect1d( predictioncells,vars()[sub+'_excited'] )
-    temp_i = np.intersect1d( predictioncells,vars()[sub+'_inhibited'] )
-    temp_u = np.intersect1d( predictioncells,vars()[sub+'_unmodulated'] )
-    
-    M,SEM,tteststr=utilities.getstats(df,'headdirindex',index=[temp_e,temp_i,temp_u],statstype='mean',returnstring=True,absvalues=True)   
-    print('('+sub+', absolute head direction spiking index, SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr+')')
-print(' ')
-        
 
 #%% theta cycle skipping
 print('********* theta cycle skipping ********************************')

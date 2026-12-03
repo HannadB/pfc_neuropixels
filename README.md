@@ -49,9 +49,9 @@ Most figure scripts have three flags at the top:
 | 4d | `prediction_distribution_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` |
 | 4e | ❌ script missing | `prediction_overlap_between_regions.pkl` | 
 | 5a, 5c–d | `predictive_nonpredictive_HPClfp.py` (`region='PFC'`) | `prediction_HPC_LFP.pkl` | 
-| 5b | `predictive_nonpredictive_spiking_HPC.py` (`region='PFC'`) | `predictive_spikerates_HPC.pkl` | 
+| 5b | `predictive_nonpredictive_spiking.py` (`region='PFC'`) | `predictive_spikerates.pkl` | 
 | 6a, 6c–d | `predictive_nonpredictive_HPClfp.py` (`region='HC'`) | `HCprediction_HPC_LFP.pkl` | 
-| 6b | `predictive_nonpredictive_spiking_HPC.py` (`region='HC'`) | `HCpredictive_spikerates_HPC.pkl` | 
+| 6b | `predictive_nonpredictive_spiking.py` (`region='HC'`) | `HCpredictive_spikerates.pkl` | 
 
 ### Preprocessing pipeline (run once per session, needs the per-session data)
 
