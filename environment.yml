@@ -1,0 +1,20 @@
+name: pfc_neuropixels
+channels:
+  - conda-forge
+dependencies:
+  - python=3.7
+  - numpy=1.20
+  - scipy
+  - pandas
+  - matplotlib
+  - h5py
+  - pyyaml
+  - numba
+  - scikit-learn
+  - statsmodels
+  - zarr
+  - opencv
+  - pybind11
+  - pip
+  - pip:
+      - spikeinterface

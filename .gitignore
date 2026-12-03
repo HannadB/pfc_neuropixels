@@ -1,3 +1,9 @@
 .spyproject/
 __pycache__/
 *.pyc
+build/
+*.egg-info/
+*.obj
+*.exp
+*.lib
+*.so

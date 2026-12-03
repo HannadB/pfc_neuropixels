@@ -7,12 +7,13 @@ versus the alternative choice while the animal is at the centre of the maze.
 Reconstructed in December 2026 from the saved outputs
 (preprocessed/prediction_distribution*.pkl); the original analysis script was lost.
 
-For each decoding model (all mPFC neurons, SWR-modulated, SWR-unmodulated):
+For each decoding model (all mPFC neurons and each SWR-modulation class):
   - two-way repeated-measures ANOVA, factors maze bin (10) x prediction category
-    (upcoming vs alternative), subject = session, with Greenhouse-Geisser correction
+    (upcoming vs alternative), subject = session, with Greenhouse-Geisser
+    correction for the factors with more than two levels
   - post-hoc paired t-tests per maze bin, Bonferroni-corrected for the number of bins
 
-Requires: numpy, pandas, scipy, pingouin
+Run from the repository root:  python prediction_distribution_stats.py
 """
 
 import pickle
@@ -20,8 +21,8 @@ import warnings
 
 import numpy as np
 import pandas as pd
-import pingouin as pg
 from scipy import stats
+from statsmodels.stats.anova import AnovaRM
 
 warnings.filterwarnings("ignore")
 
@@ -47,6 +48,14 @@ def load(path):
     return up[keep], alt[keep]
 
 
+def gg_epsilon(m):
+    """Greenhouse-Geisser epsilon for a sessions x levels matrix."""
+    k = m.shape[1]
+    centre = np.eye(k) - 1.0 / k
+    s = centre @ np.cov(m, rowvar=False) @ centre
+    return np.trace(s) ** 2 / ((k - 1) * np.sum(s ** 2))
+
+
 def long_format(up, alt):
     n_sessions, n_bins = up.shape
     rows = [
@@ -63,20 +72,22 @@ for label, path in FILES.items():
     n_sessions, n_bins = up.shape
     print(f"\n===== {label}: N = {n_sessions} sessions, {n_bins} maze bins =====")
 
-    aov = pg.rm_anova(
-        data=long_format(up, alt),
-        dv="probability",
-        within=["bin", "category"],
-        subject="session",
-        correction=True,
-    )
-    for _, r in aov.iterrows():
-        p_gg = r.get("p_GG_corr", r.get("p-GG-corr", np.nan))
-        p_unc = r.get("p_unc", r.get("p-unc"))
+    table = AnovaRM(
+        long_format(up, alt), "probability", "session", within=["bin", "category"]
+    ).fit().anova_table
+
+    # epsilon per effect: bin (mean over categories), category (2 levels: 1), interaction (difference)
+    epsilons = {"bin": gg_epsilon((up + alt) / 2), "category": 1.0, "bin:category": gg_epsilon(up - alt)}
+
+    for effect, row in table.iterrows():
+        F, df1, df2 = row["F Value"], row["Num DF"], row["Den DF"]
+        eps = epsilons[effect]
+        p_gg = stats.f.sf(F, eps * df1, eps * df2)
+        partial_eta2 = F * df1 / (F * df1 + df2)
         print(
-            f"{r['Source']:>15}: F({int(r['ddof1'])},{int(r['ddof2'])}) = {r['F']:.2f}, "
-            f"p = {p_unc:.4f}, Greenhouse-Geisser p = {p_gg:.4f}, "
-            f"generalised eta2 = {r['ng2']:.3f}"
+            f"{effect:>13}: F({int(df1)},{int(df2)}) = {F:.2f}, p = {row['Pr > F']:.4f}, "
+            f"Greenhouse-Geisser epsilon = {eps:.2f}, p_GG = {p_gg:.4f}, "
+            f"partial eta2 = {partial_eta2:.3f}"
         )
 
     print("  post-hoc paired t-tests per maze bin (Bonferroni):")

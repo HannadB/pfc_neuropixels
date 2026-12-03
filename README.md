@@ -15,9 +15,26 @@ Simultaneous Neuropixels 1.0 recordings from rat medial prefrontal cortex (dorsa
 
 ## Installation
 
-[Installation guide: conda environment, `fklab`, `compressed_kde`]
+Open a terminal (Linux/macOS) or an Anaconda Prompt (Windows), go to the repository folder and run:
 
-Run every script from the repository root. Paths to `configs/` and `preprocessed/` are relative to the root. Before running anything, set the data paths in `configs/config.yaml`.
+```
+conda env create -f environment.yml
+conda activate pfc_neuropixels
+```
+
+The Kloosterman lab toolbox `fklab` (v1.11.0) is included in the `fklab/` folder, so it doesn't need to be installed separately (see `fklab/README.md`).
+
+**Linux/macOS only:** build the compiled Radon transform once. On Windows, a prebuilt version for Python 3.7 is already included.
+
+```
+python setup.py build_ext --inplace
+```
+
+To use Spyder in this environment: `conda install -c conda-forge spyder`.
+
+Run every script from the repository root, for example `python Firingproperties_stats.py`. Paths to `configs/`, `preprocessed/` and `fklab/` are relative to the root. In Spyder, set the working directory to the repository folder.
+
+The figure scripts run with the files in `preprocessed/`. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
 
 ## Figure → script → data
 
@@ -36,7 +53,7 @@ Most figure scripts have three flags at the top:
 | 4b, S4b | `prediction_accuracy.py` | `prediction_accuracy.pkl`, `HCprediction_accuracy.pkl` | not checked |
 | 4c | `prediction_vs_learning.py` | `prediction_vs_learning.pkl`, `HCprediction_vs_learning.pkl` | ✅ means reproduce. ⚠️ the allocentric lag isn't significant (exact Wilcoxon p = .0625) |
 | 4d | `prediction_distribution_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` | ✅ all p-values reproduce. ⚠️ the F values in the paper are wrong |
-| 4e | ❌ script missing. `prediction_mpfc_vs_hpc.py` runs a different analysis (distribution of co-occurring labels, no shuffles) | `prediction_overlap_between_regions.pkl` | ⚠️ the real overlap values reproduce (centre segment: local 10.10%, alternative 0.11%, upcoming 0.48%). The shuffled values and the script that made the figure are missing |
+| 4e | ❌ script missing | `prediction_overlap_between_regions.pkl` | ⚠️ the real overlap values reproduce (centre segment: local 10.10%, alternative 0.11%, upcoming 0.48%). The shuffled values and the script that made the figure are missing |
 | 5a, 5c–d | `predictive_nonpredictive_HPClfp.py` (`region='PFC'`) | `prediction_HPC_LFP.pkl` | not checked |
 | 5b | `predictive_nonpredictive_spiking_HPC.py` (`region='PFC'`) | `predictive_spikerates_HPC.pkl` | ⚠️ same pattern as the paper, but different numbers. The version behind the paper is missing |
 | 6a, 6c–d | `predictive_nonpredictive_HPClfp.py` (`region='HC'`) | `HCprediction_HPC_LFP.pkl` | not checked |
@@ -64,7 +81,7 @@ Run each step from the repository root as a module, for example `python -m funct
 
 ## License
 
-[MIT / BSD-3]
+GNU General Public License v3.0 (GPL-3.0), the same license as the bundled `fklab` code.
 
 ## Citation
 
