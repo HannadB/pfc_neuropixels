@@ -19,7 +19,7 @@ import pickle
 #%% Parameters
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-filename = 'preprocessing/AllFiringProperties.csv'      
+filename = 'preprocessed/AllFiringProperties.csv'      
 df = pd.read_csv(filename)
 Dropbadclusters = True #whether to drop the clusters that didn't pass the quality metrics cutoff
 
@@ -792,7 +792,7 @@ plt.show()
     
 #%% Plot the spatial tuning curves per swr-modulation category
 
-statsfolder = '/media/hanna/B42ED3C52ED37F34/Figures/Neuropixels/'
+statsfolder = 'preprocessed/'
 
 ripplemod=['excited','inhibited','unmodulated']
 
@@ -832,7 +832,7 @@ for SUB in range(len(subregions)):
         
 #%% average ratemap per subregion
 
-statsfolder = '/media/hanna/B42ED3C52ED37F34/Figures/Neuropixels/'
+statsfolder = 'preprocessed/'
 
 ripplemod=['unmodulated'] #['excited','inhibited','unmodulated']
 

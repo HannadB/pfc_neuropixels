@@ -88,9 +88,9 @@ nbins_theta=40
 
 #%% loop through all animals
 
-RECALCULATE=True #whether to calculate from scratch (time consuming)
-SAVE=True #save the results to the 'preprocessing' folder
-LOAD=False #load the previously saved results from the 'preprocessing' folder
+RECALCULATE=False #whether to calculate from scratch (time consuming)
+SAVE=False #save the results to the 'preprocessing' folder
+LOAD=True #load the previously saved results from the 'preprocessing' folder
 
 if RECALCULATE: 
     

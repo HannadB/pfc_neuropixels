@@ -1,0 +1,7 @@
+Metadata-Version: 2.1
+Name: pfc-neuropixels
+Version: 1.11.0
+Summary: Kloosterman Lab Data Analysis Tools
+Author: Fabian Kloosterman
+Author-email: fabian.kloosterman@nerf.be
+License: GPL3

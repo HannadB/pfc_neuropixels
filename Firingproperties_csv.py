@@ -2075,7 +2075,7 @@ for animal in animals:
 # newfilename = '/mnt/fk-fileserver/Project_PFC/analysis_json/AllFiringProperties.csv'      
 # alldf.to_csv(newfilename, encoding="utf-8", index=False)
 
-newfilename = 'preprocessing/AllFiringProperties.csv' 
+newfilename = 'preprocessed/AllFiringProperties.csv' 
 alldf = pd.DataFrame()
 for cat in columnames:
     alldf[cat] = np.hstack(vars()[cat+'_vector'])
