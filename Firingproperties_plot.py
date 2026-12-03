@@ -22,7 +22,6 @@ animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 filename = 'preprocessed/AllFiringProperties.csv'      
 df = pd.read_csv(filename)
 Dropbadclusters = True #whether to drop the clusters that didn't pass the quality metrics cutoff
-
 Dropinterneurons = True
 
 plotmixed=False

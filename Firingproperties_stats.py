@@ -22,11 +22,14 @@ animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 filename = 'preprocessed/AllFiringProperties.csv'      
 df = pd.read_csv(filename)
 Dropbadclusters = True #whether to drop the clusters that didn't pass the quality metrics cutoff
+Dropinterneurons = True #whether to drop the fast-spiking interneurons
 
 # Drop bad clusters
 if Dropbadclusters:
     df = df.dropna(subset=['quality_label'])
     df = df.reset_index(drop=True)
+if Dropinterneurons:
+    df = df[df['fast_interneurons'] != 1].reset_index(drop=True)
 
 indextypes = ['awake','ITI','sleep']
 
