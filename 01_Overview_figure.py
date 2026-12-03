@@ -110,11 +110,11 @@ for region in regions:
             x[:]=SPIKE
             plt.plot(x,y,color=color,linewidth=1)
         y+=yspacing
-trialstart = np.flatnonzero(abs(behavior_time-np.asarray(trials)[TRIAL,0])==min(abs(behavior_time-np.asarray(trials)[TRIAL,0])))
-trialend= np.flatnonzero(abs(behavior_time-(np.asarray(trials)[TRIAL,1]+2))==min(abs(behavior_time-(np.asarray(trials)[TRIAL,1]+2))))
-timerangevel = behavior_time[int(trialstart):int(trialend)] - behavior_time[int(trialstart)]
-vel = behavior_velocity[int(trialstart):int(trialend)] 
-plt.plot(timerangevel, abs(vel)*(yspacing/5)+y[-1], color='k',linewidth=1)
+# trialstart = np.flatnonzero(abs(behavior_time-np.asarray(trials)[TRIAL,0])==min(abs(behavior_time-np.asarray(trials)[TRIAL,0])))
+# trialend= np.flatnonzero(abs(behavior_time-(np.asarray(trials)[TRIAL,1]+2))==min(abs(behavior_time-(np.asarray(trials)[TRIAL,1]+2))))
+# timerangevel = behavior_time[int(trialstart):int(trialend)] - behavior_time[int(trialstart)]
+# vel = behavior_velocity[int(trialstart):int(trialend)] 
+# plt.plot(timerangevel, abs(vel)*(yspacing/5)+y[-1], color='k',linewidth=1)
 plt.xlim(15,20)  
 plt.yticks( np.arange(0,y[-1],y[-1]/5), np.round(np.arange(0,y[-1],y[-1]/5) / (ylength+yspacing),2) ) 
 plt.show()
@@ -222,9 +222,7 @@ for TRIAL in range(44,45): #len(trialtimes)):
     plt.yticks([])
     plt.suptitle('trial '+str(TRIAL)+', max speed: '+str(round(max(vel))))
     
-    # plt.xticks([0,5,10,15])
-    # plt.savefig("C://Users//hanna//Documents//Postdoc//2026//Marie Curie Fellowship//Figures//hipp spiking.svg")
-    
+
     plt.show()
 
 #%% General parameters  for decoding
@@ -325,8 +323,5 @@ for TRIAL in trialindex: #range(len(posteriors)): #trialindex: #
     
     plt.suptitle(animal+' session: '+str(SESSION)+', trial: '+str(TRIAL))
     
-    # plt.xticks([0,1,2,3,4])
-    # plt.savefig("C://Users//hanna//Documents//Postdoc//2026//Marie Curie Fellowship//Figures//hipp decoding.svg")
-
     plt.show()
 

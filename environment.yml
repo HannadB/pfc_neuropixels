@@ -16,3 +16,4 @@ dependencies:
   - statsmodels
   - zarr
   - spyder=5.5
+  - seaborn

@@ -20,13 +20,14 @@ Open a terminal (Linux/macOS) or an Anaconda Prompt (Windows), go to the reposit
 ```
 conda env create -f environment.yml
 conda activate pfc_neuropixels
+spyder
 ```
+
+In Spyder, set the working directory to the repository folder.
 
 The Kloosterman lab toolbox `fklab` (v1.11.0) is included in the `fklab/` folder, so it doesn't need to be installed separately (see `fklab/README.md`).
 
-To use Spyder in this environment: `conda install -c conda-forge spyder`.
-
-Run every script from the repository root, for example `python Firingproperties_stats.py`. Paths to `configs/`, `preprocessed/` and `fklab/` are relative to the root. In Spyder, set the working directory to the repository folder.
+Run every script from the repository root, for example `python Firingproperties_stats.py`. Paths to `configs/`, `preprocessed/` and `fklab/` are relative to the root. 
 
 The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
 
