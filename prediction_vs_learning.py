@@ -64,9 +64,9 @@ rules = ['Allo','Cue']
 
 plotexamples = False
 
-RECALCULATE=True #whether to calculate from scratch (time consuming)
+RECALCULATE=False #whether to calculate from scratch (time consuming)
 SAVE=False #save the results to the 'preprocessing' folder
-LOAD=False #load the previously saved results from the 'preprocessing' folder
+LOAD=True #load the previously saved results from the 'preprocessing' folder
 
 if RECALCULATE: 
     
@@ -245,7 +245,7 @@ if RECALCULATE:
     
             print(animal+' session '+str(SESSION)+'/'+str(len(params['Decodingdates_'+region]))+' done')
 
-statsfolder = 'preprocessing/'
+statsfolder = 'preprocessed/'
 filename = statsfolder+"prediction_vs_learning.pkl" if region=='PFC' else statsfolder+"HCprediction_vs_learning.pkl"
 
 # save the obtained lists

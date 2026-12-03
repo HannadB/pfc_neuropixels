@@ -221,12 +221,17 @@ if RECALCULATE:
                         
             print(animal+', session '+str(SESSION)+'/'+str(len(params['Decodingdates_'+region]))+' done')      
 
+
+predictioncats = ['local','nonpredictive','predictive']
+mazeareas = ['all','start','arm','center']
+
+statsfolder = 'preprocessed/'
+filename = statsfolder+"prediction_HPC_LFP.pkl" if region=='PFC' else statsfolder+"HCprediction_HPC_LFP.pkl"
+
+  
 # save the obtained lists
 if SAVE:
-    predictioncats = ['local','nonpredictive','predictive']
-    mazeareas = ['all','start','arm','center']
-    
-    statsfolder = 'preprocessing/'
+
     alldict=dict()
     
     for pred in predictioncats:
@@ -238,27 +243,21 @@ if SAVE:
                                  'theta_histogram': vars()['theta_histogram_'+pred+'_'+area],
                                  'allthetaphase': vars()['allthetaphase_'+pred+'_'+area] }
     
-    filename = statsfolder+"prediction_HPC_LFP.pkl" if region=='PFC' else statsfolder+"HCprediction_HPC_LFP.pkl"
     with open(filename, "wb") as file:
         pickle.dump(alldict, file)
         
 # load the lists that were previously saved
 if LOAD:
-    predictioncats = ['local','nonpredictive','predictive']
-    mazeareas = ['all','start','arm','center']
-    
-    statsfolder = 'preprocessing/'
-    
-    filename = statsfolder+"prediction_HPC_LFP.pkl" if region=='PFC' else statsfolder+"HCprediction_HPC_LFP.pkl"
+
     with open(filename, "rb") as file:
         alldict = pickle.load(file)
     
     for pred in predictioncats:
         for area in mazeareas:
     
-            vars()['SWR_histogram_'+pred+'_'+area] = alldict[pred][area]['SWR_histogram']
-            vars()['theta_histogram_'+pred+'_'+area] = alldict[pred][area]['theta_histogram']
-            vars()['allthetaphase_'+pred+'_'+area] = alldict[pred][area]['allthetaphase']
+            vars()['SWR_histogram_'+pred+'_'+area] = alldict[pred][area]['real']['SWR_histogram']
+            vars()['theta_histogram_'+pred+'_'+area] = alldict[pred][area]['real']['theta_histogram']
+            vars()['allthetaphase_'+pred+'_'+area] = alldict[pred][area]['real']['allthetaphase']
         
 #%% plot the SWR histograms per segment type
 

@@ -514,15 +514,18 @@ if RECALCULATE:
                                 
             print(animal+', session '+str(SESSION)+'/'+str(len(params['Decodingdates_'+region]))+' done')      
     
+statsfolder = 'preprocessed/'
+filename = statsfolder+"prediction_accuracy.pkl" if region=='PFC' else statsfolder+"HCprediction_accuracy.pkl"
+
+performance = ['all','correct','incorrect']
+learning=['all','notlearnt','learnt']
+rules = ['all','Allo','Cue']
+kernels = ['full','start','arm','center']
+    
 
 # save the obtained lists
 if SAVE:
-    performance = ['all','correct','incorrect']
-    learning=['all','notlearnt','learnt']
-    rules = ['all','Allo','Cue']
-    kernels = ['full','start','arm','center']
-    
-    statsfolder = 'preprocessing/'
+
     alldict=dict()
     
     for p in performance:
@@ -536,20 +539,12 @@ if SAVE:
                     alldict[p][l][r][k]={'realdata': vars()[p+'_'+l+'_'+k+'_'+r],
                                          'shuffle': vars()['shuffle'+p+'_'+l+'_'+k+'_'+r] }
     
-    filename = statsfolder+"prediction_accuracy.pkl" if region=='PFC' else statsfolder+"HCprediction_accuracy.pkl"
     with open(filename, "wb") as file:
         pickle.dump(alldict, file)
         
 # load the lists that were previously saved
 if LOAD:
-    performance = ['all','correct','incorrect']
-    learning=['all','notlearnt','learnt']
-    rules = ['all','Allo','Cue']
-    kernels = ['full','start','arm','center']
     
-    statsfolder = 'preprocessing/'
-    
-    filename = statsfolder+"prediction_accuracy.pkl" if region=='PFC' else statsfolder+"HCprediction_accuracy.pkl"
     with open(filename, "rb") as file:
         alldict = pickle.load(file)
     

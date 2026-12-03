@@ -88,9 +88,9 @@ nbins_theta=40
 
 #%% loop through all animals
 
-RECALCULATE=False #whether to calculate from scratch (time consuming)
-SAVE=False #save the results to the 'preprocessing' folder
-LOAD=True #load the previously saved results from the 'preprocessing' folder
+RECALCULATE=True #whether to calculate from scratch (time consuming)
+SAVE=True #save the results to the 'preprocessing' folder
+LOAD=False #load the previously saved results from the 'preprocessing' folder
 
 if RECALCULATE: 
     
@@ -328,11 +328,9 @@ if RECALCULATE:
                                     
             print(animal+', session '+str(SESSION)+'/'+str(len(params['Decodingdates_'+region]))+' done')      
 
-statsfolder = 'preprocessing/'
-if spikeregion=='PFC':
-    filename = statsfolder+"predictive_spikerates.pkl" if region=='PFC' else statsfolder+"HCpredictive_spikerates.pkl"
-elif spikeregion=='HC':
-    filename = statsfolder+"predictive_spikerates_HPC.pkl" if region=='PFC' else statsfolder+"HCpredictive_spikerates_HPC.pkl"
+statsfolder = 'preprocessed/'
+filename = statsfolder + ("predictive_spikerates_HPC.pkl" if region == 'PFC'
+                          else "HCpredictive_spikerates_HPC.pkl")
 
 # save the obtained lists
 if SAVE:
@@ -381,7 +379,7 @@ if LOAD:
                     for qua in qualitylabel:
     
                         vars()['spikerates_'+pred+'_'+theta+'_'+swr+'_'+area+'_'+qua] = alldict[pred][theta][swr][area][qua]['spikerates']
-            
+
 #%% plot the spike rates per segment type (predictive/nonpredictive) for SWR excited, inhibited and non-modulated cells
 
 theta = 'all'
