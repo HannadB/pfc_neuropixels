@@ -61,6 +61,15 @@ HCindex = np.flatnonzero(df['region']=='HC')
 dorsalindex = np.flatnonzero(df['region_dv']=='dorsal')
 ventralindex = np.flatnonzero(df['region_dv']=='ventral')
 
+
+def regionstats(data, var, **kwargs):
+    """Mean and SEM per region for the bar plots, using the same sessions as the statistical tests:
+    hippocampus from all its sessions; dorsal and ventral mPFC from the sessions with recordings
+    in both subregions (as in the paired dorsal-ventral comparison)."""
+    Mhc, SEMhc, _ = utilities.getstats(data, var, [HCindex], returnstring=False, **kwargs)
+    Mdv, SEMdv, _ = utilities.getstats(data, var, [dorsalindex, ventralindex], returnstring=False, **kwargs)
+    return {'HC': ([Mhc[0]], [SEMhc[0]]), 'dorsal': ([Mdv[0]], [SEMdv[0]]), 'ventral': ([Mdv[1]], [SEMdv[1]])}
+
 if plotmixed==True:
     modulationtypes = ['excited','inhibited','unmodulated','modulated','mixed']
 elif plotmixed==False:
@@ -313,7 +322,7 @@ plt.title(plotvar)
 
 for SUB in range(len(allregions)):
 
-    M,SEM,_=utilities.getstats(df,plotvar,[vars()[allregions[SUB]+'index']],statstype='mean',returnstring=False)           
+    M,SEM = regionstats(df,plotvar,statstype='mean')[allregions[SUB]]           
 
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
     
@@ -367,7 +376,7 @@ plt.title(plotvar)
 
 for SUB in range(len(allregions)):
 
-    M,SEM,_=utilities.getstats(df,plotvar,[vars()[allregions[SUB]+'index']],statstype='perc',threshold=['<',0.05],returnstring=False)           
+    M,SEM = regionstats(df,plotvar,statstype='perc',threshold=['<',0.05])[allregions[SUB]]           
 
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
     
@@ -427,7 +436,7 @@ dftemp['headdir_sh_pval_all'] = plotvar
 for SUB in range(len(allregions)):
 
     
-    M,SEM,_=utilities.getstats(dftemp,'headdir_sh_pval_all',[vars()[allregions[SUB]+'index']],statstype='perc',threshold=['<',0.05],returnstring=False)           
+    M,SEM = regionstats(dftemp,'headdir_sh_pval_all',statstype='perc',threshold=['<',0.05])[allregions[SUB]]           
 
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
 
@@ -531,7 +540,7 @@ plt.title('theta cycle skipping, percentage of clusters')
 
 for SUB in range(len(allregions)):
 
-    M,SEM,_=utilities.getstats(df,plotvar,[vars()[allregions[SUB]+'index']],statstype='perc',threshold=['<',0.05],returnstring=False)                   
+    M,SEM = regionstats(df,plotvar,statstype='perc',threshold=['<',0.05])[allregions[SUB]]                   
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
 
 plt.xticks(np.arange(len(allregions)),allregions)
@@ -589,7 +598,7 @@ plt.title(plotvar+', percentage of clusters')
 
 for SUB in range(len(allregions)):
 
-    M,SEM,_=utilities.getstats(df,plotvar,[vars()[allregions[SUB]+'index']],statstype='perc',threshold=['<',0.05],returnstring=False)                   
+    M,SEM = regionstats(df,plotvar,statstype='perc',threshold=['<',0.05])[allregions[SUB]]                   
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
 
 plt.xticks(np.arange(len(allregions)),allregions)
@@ -641,7 +650,7 @@ plt.title('Significant difference between run an immobility')
 
 for SUB in range(len(allregions)):
 
-    M,SEM,_=utilities.getstats(df,'runimmo_pval',[vars()[allregions[SUB]+'index']],statstype='perc',threshold=['<',0.05],returnstring=False)                   
+    M,SEM = regionstats(df,'runimmo_pval',statstype='perc',threshold=['<',0.05])[allregions[SUB]]                   
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])  
 
 plt.xticks(np.arange(len(allregions)),allregions)

@@ -30,6 +30,9 @@ import re
 #import random
 #from scipy.stats import vonmises
 
+from statsmodels.stats.anova import AnovaRM
+
+
 import itertools
 import fklab.events
 import fklab.decode_tools
@@ -1225,153 +1228,127 @@ def simplestats(values,statstype='paired',popmean=0,usetest=None,returnstring=Tr
         
     return Means,SEMs,tteststr 
         
-def getstats(df,varsname,index,statstype='mean',threshold=[],returnstring=True,usetest=None,absvalues=False):
-    """get the stats for doing a t-test between two variables, for printing in the text
-    inputs: lists of indices for variable1 and variable 2, (variable 2 is optional, if not given, only the M and SEM are returned)
-    returnstring (optional; whether to return the values as a string)
-    
+def _sessionvalues(df,varsname,tempindex,statstype,threshold,absvalues):
+    """one value per session (mean, or percentage passing a threshold) for a group of clusters
+    returns a dictionary {(animal, session): value}"""
+    ops = {'>': operator.gt,
+           '<': operator.lt,
+           '>=': operator.ge,
+           '<=': operator.le}
+    sessionvals = dict()
+    for animal in np.unique( df['animal'].values ):
+        currentanimal = np.intersect1d(tempindex, np.flatnonzero( df['animal'].values==animal) )
+        for SESSION in np.unique( df['session'].values[currentanimal] ):
+            currentsession = np.intersect1d( np.flatnonzero(df['session'].values == SESSION), currentanimal)
+            #get rid of nans in the selection
+            selection = np.hstack( df[varsname][currentsession] )
+            selection = selection[np.flatnonzero(~np.isnan(selection))]
+            if len(selection)==0:
+                continue
+            if statstype=='perc':
+                selection = abs(selection) if 'abs' in threshold else selection
+                sessionvals[(animal,SESSION)] = np.sum(ops[threshold[0]](selection,threshold[1])) / len(selection) * 100
+            elif statstype=='mean':
+                sessionvals[(animal,SESSION)] = np.mean(abs(selection)) if absvalues else np.mean(selection)
+    return sessionvals
+
+
+def _pstring(pval):
+    return 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
+
+
+def getstats(df,varsname,index,statstype='mean',threshold=[],returnstring=True,usetest=None,absvalues=False,paired=True):
+    """get the stats for comparing groups of clusters, for printing in the text
+    Values are first averaged per session (mean, or percentage of clusters passing a threshold);
+    the statistics are done across sessions.
+
     inputs:
         df - the concatenated dataframe of all animals
         varsname - the variable of interest - one of the headers of df (e.g. 'spatialtuning')
         index - a list of indices to compare (e.g. [ACC SWR modulated, ACC SWR unmodulated])
         statstype - 'mean' or 'perc' whether to get the mean of the variable, or the percentage that passes a certain threshold
         threshold: [string, int, string] - e.g. ['<',0.05,'abs'] - find the absolute values of less than 0.05
-        
         returnstring - whether to return the stats as a string for printing, or if False, return the raw values for plotting
-    
         usetest: None (default), 'parametric' or 'nonparametric'
-                if None: do a test of normality to check whether the test should be parametric or non-parametric 
-        absvalues: False (default) set to true if you want to use the absolute values in the array     
-    
+                if None: do a test of normality to check whether the test should be parametric or non-parametric
+        absvalues: False (default) set to true if you want to use the absolute values in the array
+        paired: True (default) - the groups are compared within sessions: only sessions that have data for
+                every group are used, with paired tests (paired t-test / Wilcoxon signed-rank for two groups,
+                repeated-measures ANOVA / Friedman for more). This is the right choice when the groups are
+                clusters recorded in the same sessions (e.g. SWR-modulated vs -unmodulated, dorsal vs ventral).
+                False - independent-samples tests on all sessions of each group.
+
     outputs:
         means - a list of means with the same length as index
         sems - a list of SEMs with the same length as index
         teststr - a string of the statistical test done + the result
     """
-
-    ops = {'>': operator.gt,
-           '<': operator.lt,
-           '>=': operator.ge,
-           '<=': operator.le}
     
-    #create lists of the same length as index, to get the means,SEMs and values of each category
-    Means = []
-    SEMs = []
-    values =[]
+    groups = [ _sessionvalues(df,varsname,tempindex,statstype,threshold,absvalues) for tempindex in index if len(tempindex)>0 ]
 
-    animals = np.unique( df['animal'].values ) #the different animals
-        
-    for I in range(len(index)):
-        
-        tempindex= index[I]
-        indexvalues = []
-        if len(tempindex)>0:
-            
-            meandict=dict()
-                
-            for animal in animals:
-                currentanimal = np.intersect1d(tempindex, np.flatnonzero( df['animal'].values==animal) )
-                
-                if len(currentanimal)==0:
-                    #print('data '+animal+' not included')
-                    continue
-                
-                allsessions = np.unique( df['session'].values[currentanimal] )
-                animalvals=[]
-                for SESSION in allsessions: #for each unique cluster depth, pick one example randomly
-                    
-                    currentsession = np.intersect1d( np.flatnonzero(df['session'].values == SESSION), currentanimal)
+    if paired and len(groups)>1:
+        sessions = [ s for s in groups[0] if all(s in g for g in groups[1:]) ]
+    else:
+        sessions = None
 
-                    #from this session, take the mean or percentage
-                    #get rid of nans in the selection
-                    selection =  df[varsname][currentsession]
-                    selection = np.hstack(selection)[np.flatnonzero(~np.isnan(np.hstack(selection)))]
-                    if len(selection)>0:
-                        if statstype=='perc':
-                            selection = abs(selection) if 'abs' in threshold else selection
-                            percentage = np.flatnonzero(ops[threshold[0]](selection,threshold[1]))
-                            sessionval = len(percentage) / len(selection) * 100
-                        elif statstype=='mean':
-                            if absvalues==True:
-                                sessionval = np.mean(abs(selection))
-                            else:
-                                sessionval = np.mean(selection)
-                        
-                        indexvalues.append( sessionval )
-                        animalvals.append( sessionval )
-                        
-                if len(animalvals)>0:        
-                    meandict[animal]=np.vstack(animalvals)
-                
-            #get the mean and SEM of this index
-            M=np.mean(indexvalues)
-            SEM=np.std(indexvalues)/np.sqrt(len(indexvalues))
-            meandict['mean'] = M
-                
-            Means.append( 'M='+'{0:.2f}'.format(M)  if returnstring else meandict )
-            SEMs.append( 'SEM='+'{0:.2f}'.format(SEM)  if returnstring else SEM )
-            values.append( np.vstack(indexvalues) )
-    
-    allvalues = np.vstack(values)[:,0]
-    degrfr = str(int(len(allvalues) - len(index)))
-    
-    if str(usetest)=='None': #no test type has been provided by the user
-        #test for normality to decide between a parametric or non-parametric test
-        normality = scistats.shapiro(allvalues)
-        usetest = 'parametric' if normality.pvalue>=0.05 else 'nonparametric'
-    
-    if len(values)==1:
-        tteststr='No test done'
-        
-    elif len(values)==2:
-        
-        if usetest == 'parametric': #values are normally distributed
-            # perform ttest
-            t,pval = scistats.ttest_ind(np.hstack(values[0]),np.hstack(values[1]))
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'independent samples t-test: t('+degrfr+')='+str(round(t,2))+', '+pstring
-        elif usetest == 'nonparametric':    
-            u,pval = scistats.mannwhitneyu(values[0],values[1])
-            pval=pval[0]
-            u=u[0]
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'Mann-Whitney U test: U('+degrfr+')='+str(int(u))+', '+pstring
-           
-    elif len(values)==3:
-        if usetest == 'parametric':
-            #perform ANOVA
-            result = scistats.f_oneway( np.hstack(values[0]),np.hstack(values[1]),np.hstack(values[2]) )
-            pval=result.pvalue
-            F=result.statistic
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'ANOVA: F('+degrfr+')='+str(round(F,2))+', '+pstring
-        
-        elif usetest == 'nonparametric':
-            #perform kruskal-Wallis
-            result = scistats.kruskal( np.hstack(values[0]),np.hstack(values[1]),np.hstack(values[2]) )
-            pval=result.pvalue
-            F=result.statistic
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'Kruskal-Wallis: H('+degrfr+')='+str(round(F,2))+', '+pstring
+    Means, SEMs, values = [], [], []
+    for g in groups:
+        keys = sessions if sessions is not None else list(g.keys())
+        indexvalues = np.array([ g[k] for k in keys ])
+        M = np.mean(indexvalues)
+        SEM = np.std(indexvalues)/np.sqrt(len(indexvalues))
+        meandict = { animal: np.vstack([ g[k] for k in keys if k[0]==animal ])
+                     for animal in np.unique([k[0] for k in keys]) }
+        meandict['mean'] = M
+        Means.append( 'M='+'{0:.2f}'.format(M)  if returnstring else meandict )
+        SEMs.append( 'SEM='+'{0:.2f}'.format(SEM)  if returnstring else SEM )
+        values.append( indexvalues )
 
-    elif len(values)==4:
-        if usetest == 'parametric':
-            #perform ANOVA
-            result = scistats.f_oneway( np.hstack(values[0]),np.hstack(values[1]),np.hstack(values[2]),np.hstack(values[3]) )
-            pval=result.pvalue
-            F=result.statistic
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'ANOVA: F('+degrfr+')='+str(round(F,2))+', '+pstring
-        
-        elif usetest == 'nonparametric':
-            #perform kruskal-Wallis
-            result = scistats.kruskal( np.hstack(values[0]),np.hstack(values[1]),np.hstack(values[2]),np.hstack(values[3]) )
-            pval=result.pvalue
-            F=result.statistic
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'Kruskal-Wallis: H('+degrfr+')='+str(round(F,2))+', '+pstring
-            
-    return Means,SEMs,tteststr    
+    k = len(values)
+    if k<2:
+        return Means,SEMs,'No test done'
+
+    ns = [ len(v) for v in values ]
+    if str(usetest)=='None': #test for normality to decide between a parametric or non-parametric test
+        if sessions is not None: #paired: normality of the within-session differences
+            tested = values[0]-values[1] if k==2 else np.hstack([ v-np.mean(values,axis=0) for v in values ])
+        else:
+            tested = np.hstack(values)
+        usetest = 'parametric' if scistats.shapiro(tested).pvalue>=0.05 else 'nonparametric'
+
+    if sessions is not None:
+        n = len(sessions)
+        if k==2 and usetest=='parametric':
+            t,pval = scistats.ttest_rel(values[0],values[1])
+            tteststr = 'paired samples t-test: t('+str(n-1)+')='+str(round(t,2))+', '+_pstring(pval)
+        elif k==2:
+            res = scistats.wilcoxon(values[0],values[1])
+            tteststr = 'Wilcoxon signed-rank test: W='+str(int(res.statistic))+', N='+str(n)+' sessions, '+_pstring(res.pvalue)
+        elif usetest=='parametric':
+            from statsmodels.stats.anova import AnovaRM
+            import pandas as pd
+            long = pd.DataFrame([ (s,g,values[g][s]) for g in range(k) for s in range(n) ], columns=['session','group','value'])
+            row = AnovaRM(long,'value','session',within=['group']).fit().anova_table.iloc[0]
+            tteststr = ('repeated-measures ANOVA: F('+str(int(row['Num DF']))+','+str(int(row['Den DF']))+')='
+                        +str(round(row['F Value'],2))+', '+_pstring(row['Pr > F']))
+        else:
+            res = scistats.friedmanchisquare(*values)
+            tteststr = 'Friedman test: X2('+str(k-1)+')='+str(round(res.statistic,2))+', N='+str(n)+' sessions, '+_pstring(res.pvalue)
+    else:
+        if k==2 and usetest=='parametric':
+            t,pval = scistats.ttest_ind(values[0],values[1])
+            tteststr = 'independent samples t-test: t('+str(sum(ns)-2)+')='+str(round(t,2))+', '+_pstring(pval)
+        elif k==2:
+            u,pval = scistats.mannwhitneyu(values[0],values[1],alternative='two-sided')
+            tteststr = 'Mann-Whitney U test: U='+str(int(u))+', n='+str(ns[0])+' and '+str(ns[1])+' sessions, '+_pstring(pval)
+        elif usetest=='parametric':
+            res = scistats.f_oneway(*values)
+            tteststr = 'ANOVA: F('+str(k-1)+','+str(sum(ns)-k)+')='+str(round(res.statistic,2))+', '+_pstring(res.pvalue)
+        else:
+            res = scistats.kruskal(*values)
+            tteststr = 'Kruskal-Wallis: H('+str(k-1)+')='+str(round(res.statistic,2))+', N='+str(sum(ns))+' sessions, '+_pstring(res.pvalue)
+
+    return Means,SEMs,tteststr  
 
 def getstats_paired(df,varsnames,index,statstype='mean',threshold=[],returnstring=True,usetest=None,absvalues=False):
     """get the stats for doing a t-test between two variables, for printing in the text
@@ -1496,16 +1473,14 @@ def getstats_paired(df,varsnames,index,statstype='mean',threshold=[],returnstrin
             tteststr = 'Wilcoxon signed-rank test: W('+degrfr+')='+str(W)+', '+pstring
            
     elif len(values)==3:
-
+        
         if usetest == 'parametric':
-            #perform ANOVA 
-            """ !! should be repeated measures anova """
-            print('test not correct, look for repeated measures anova')
-            result = scistats.f_oneway( allvalues[:,0], allvalues[:,1], allvalues[:,2])
-            pval=result.pvalue
-            F=result.statistic
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'ANOVA: F('+degrfr+')='+str(round(F,2))+', '+pstring
+            #repeated-measures ANOVA across the conditions, within sessions
+            n = allvalues.shape[0]
+            long = pd.DataFrame([ (s,g,allvalues[s,g]) for g in range(allvalues.shape[1]) for s in range(n) ], columns=['session','condition','value'])
+            row = AnovaRM(long,'value','session',within=['condition']).fit().anova_table.iloc[0]
+            tteststr = ('repeated-measures ANOVA: F('+str(int(row['Num DF']))+','+str(int(row['Den DF']))+')='
+            +str(round(row['F Value'],2))+', '+_pstring(row['Pr > F']))
         
         elif usetest == 'nonparametric':
         

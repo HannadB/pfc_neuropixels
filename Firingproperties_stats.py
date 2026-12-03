@@ -79,14 +79,14 @@ print('*********SWR modulation ********************************')
 negmod = np.flatnonzero(df['awake_ripplemodulation_zscore'].values<0 )
 dftemp = df.copy()
 dftemp['awake_ripplemodulation_pval'][negmod]=1 #temporarily change all negatively modulated significant clusters to 1
-Mexcited,SEMexcited,_=utilities.getstats(dftemp,'awake_ripplemodulation_pval',index=[PFCindex],statstype='perc',threshold=['<',0.05],usetest='parametric')           
+Mexcited,SEMexcited,_=utilities.getstats(dftemp,'awake_ripplemodulation_pval',index=[PFCindex],statstype='perc',threshold=['<',0.05],usetest=None)           
 
 posmod = np.flatnonzero(df['awake_ripplemodulation_zscore'].values>0 )
 dftemp = df.copy()
 dftemp['awake_ripplemodulation_pval'][posmod]=1 #temporarily change all positively modulated significant clusters to 1
-Minhibited,SEMinhibited,_=utilities.getstats(dftemp,'awake_ripplemodulation_pval',index=[PFCindex],statstype='perc',threshold=['<',0.05],usetest='parametric')           
+Minhibited,SEMinhibited,_=utilities.getstats(dftemp,'awake_ripplemodulation_pval',index=[PFCindex],statstype='perc',threshold=['<',0.05],usetest=None)           
 
-Munmodulated,SEMunmodulated,_=utilities.getstats(df,'awake_ripplemodulation_pval',index=[PFCindex],statstype='perc',threshold=['>=',0.05],usetest='parametric')           
+Munmodulated,SEMunmodulated,_=utilities.getstats(df,'awake_ripplemodulation_pval',index=[PFCindex],statstype='perc',threshold=['>=',0.05],usetest=None)           
     
 print(Mexcited[0] +'% ('+SEMexcited[0]+') of clusters in the mPFC were SWR-excited, ')
 print(Minhibited[0]+'% ('+SEMinhibited[0]+') were SWR-inhibited, and the remaining ')
@@ -98,28 +98,28 @@ print('---dorsal vs ventral---')
 
 #average modulation
 print('absolute modulation:')
-M,SEM,tteststr = utilities.getstats(df,'awake_ripplemodulation_mean_zscore',index=[vars()['dorsal_modulated'],vars()['ventral_modulated']],usetest='parametric',absvalues=True)
+M,SEM,tteststr = utilities.getstats(df,'awake_ripplemodulation_mean_zscore',index=[vars()['dorsal_modulated'],vars()['ventral_modulated']],usetest=None,absvalues=True)
 print( '(mean modulation z-score, on-maze, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+'; '+tteststr+'; see Fig. 2d)')
-M,SEM,tteststr = utilities.getstats(df,'ITI_ripplemodulation_mean_zscore',index=[vars()['dorsal_modulated_ITI'],vars()['ventral_modulated_ITI']],usetest='parametric',absvalues=True)
-print( '(mean modulation z-score, rest, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+')')
-M,SEM,tteststr = utilities.getstats(df,'sleep_ripplemodulation_mean_zscore',index=[vars()['dorsal_modulated_sleep'],vars()['ventral_modulated_sleep']],usetest='parametric',absvalues=True)
-print( '(mean modulation z-score, sleep, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+'; see Fig. 2d) ')
-print(' ')
+# M,SEM,tteststr = utilities.getstats(df,'ITI_ripplemodulation_mean_zscore',index=[vars()['dorsal_modulated_ITI'],vars()['ventral_modulated_ITI']],usetest=None,absvalues=True)
+# print( '(mean modulation z-score, rest, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+')')
+# M,SEM,tteststr = utilities.getstats(df,'sleep_ripplemodulation_mean_zscore',index=[vars()['dorsal_modulated_sleep'],vars()['ventral_modulated_sleep']],usetest=None,absvalues=True)
+# print( '(mean modulation z-score, sleep, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+'; see Fig. 2d) ')
+# print(' ')
 
 #percentage of clusters
-M,SEM,tteststr = utilities.getstats(df,'awake_ripplemodulation_pval',index=[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05],usetest='parametric')
+M,SEM,tteststr = utilities.getstats(df,'awake_ripplemodulation_pval',index=[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05],usetest=None)
 print( '(percent of clusters, on-maze, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+'; '+tteststr+')')
-M,SEM,tteststr = utilities.getstats(df,'ITI_ripplemodulation_pval',index=[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05],usetest='parametric') 
-print( '(percent of clusters, rest, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+')')
-M,SEM,tteststr = utilities.getstats(df,'sleep_ripplemodulation_pval',index=[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05],usetest='parametric')  
-print( '(percent of clusters, sleep, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+') ')
+# M,SEM,tteststr = utilities.getstats(df,'ITI_ripplemodulation_pval',index=[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05],usetest=None) 
+# print( '(percent of clusters, rest, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+')')
+# M,SEM,tteststr = utilities.getstats(df,'sleep_ripplemodulation_pval',index=[dorsalindex,ventralindex],statstype='perc',threshold=['<',0.05],usetest=None)  
+# print( '(percent of clusters, sleep, dorsal: '+M[0]+', '+SEM[0]+', ventral: '+M[1]+', '+SEM[1]+' '+tteststr+') ')
 print(' ')
 
 #%
 print('---sleep vs wake---')
 
 #percentage of clusters
-M,SEM,tteststr = utilities.getstats_paired(df,['awake_ripplemodulation_pval','ITI_ripplemodulation_pval','sleep_ripplemodulation_pval'],index=PFCindex,statstype='perc',threshold=['<',0.05],usetest='parametric')
+M,SEM,tteststr = utilities.getstats_paired(df,['awake_ripplemodulation_pval','ITI_ripplemodulation_pval','sleep_ripplemodulation_pval'],index=PFCindex,statstype='perc',threshold=['<',0.05],usetest=None)
 print( 'During the period of post-learning sleep, the percentage of clusters that was modulated by SWRs was higher ')
 print( '('+M[2]+', '+SEM[2]+') than during the periods on the maze ') 
 print( '('+M[0]+', '+SEM[0]+') and rest periods in between trials ')
@@ -127,7 +127,7 @@ print( '('+M[1]+', '+SEM[1]+', '+tteststr+'; Fig. 2c). ')
 print(' ')
 
 #average modulation
-M,SEM,tteststr = utilities.getstats_paired(df,['awake_ripplemodulation_mean_zscore','ITI_ripplemodulation_mean_zscore','sleep_ripplemodulation_mean_zscore'],index=vars()['PFC_modulated'],statstype='mean',absvalues=True,usetest='parametric')  
+M,SEM,tteststr = utilities.getstats_paired(df,['awake_ripplemodulation_mean_zscore','ITI_ripplemodulation_mean_zscore','sleep_ripplemodulation_mean_zscore'],index=vars()['PFC_modulated'],statstype='mean',absvalues=True,usetest=None)  
 print( 'However, the average strength of modulation was lower during sleep ')
 print( '('+M[2]+', '+SEM[2]+') than during the periods on the maze ') 
 print( '('+M[0]+', '+SEM[0]+') and rest periods in between trials ')
@@ -140,7 +140,7 @@ print('---average firing rates---')
 for indextype in indextypes:
     print(indextype)
     for sub in subregions:
-        M,SEM,tteststr = utilities.getstats(df,indextype+'_firingrate',index=[vars()[sub+'_excited'],vars()[sub+'_inhibited'],vars()[sub+'_unmodulated']],usetest='parametric')
+        M,SEM,tteststr = utilities.getstats(df,indextype+'_firingrate',index=[vars()[sub+'_excited'],vars()[sub+'_inhibited'],vars()[sub+'_unmodulated']],usetest=None)
         print( sub+' SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr)
     print(' ')
 
@@ -148,7 +148,7 @@ for indextype in indextypes:
 # get the firing rates of SWR-modulated and non-modulated neurons in awake, ITIs and sleep per subregion
 print('---average firing rates not differentiated by sub region---')
 for indextype in indextypes:
-    M,SEM,tteststr = utilities.getstats(df,indextype+'_firingrate',index=[vars()['PFC_excited'],vars()['PFC_inhibited'],vars()['PFC_unmodulated']],usetest='parametric')
+    M,SEM,tteststr = utilities.getstats(df,indextype+'_firingrate',index=[vars()['PFC_excited'],vars()['PFC_inhibited'],vars()['PFC_unmodulated']],usetest=None)
     print( indextype+' firing rates, SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr)
     print(' ')
 
@@ -205,7 +205,7 @@ for SUB in range(len(subregions)):
     #absolute values (for the figure)
     M,SEM,tteststr=utilities.getstats(df,'runimmo_index',index=[vars()[subregions[SUB]+'_excited'] ,
                                                                 vars()[subregions[SUB]+'_inhibited'] ,
-                                                                vars()[subregions[SUB]+'_unmodulated'] ],statstype='mean',absvalues=True,usetest='nonparametric')   
+                                                                vars()[subregions[SUB]+'_unmodulated'] ],statstype='mean',absvalues=True,usetest=None)   
     print( 'all cells, absolute average index, '+subregions[SUB]+' SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr+'.')
     print(' ')
 
@@ -216,7 +216,7 @@ temp_e = np.intersect1d( runcells ,vars()['PFC_excited'] )
 temp_i = np.intersect1d( runcells ,vars()['PFC_inhibited'] )
 temp_u = np.intersect1d( runcells ,vars()['PFC_unmodulated'] )
 
-M,SEM,tteststr=utilities.getstats(df,'runimmo_index',index=[temp_e,temp_i,temp_u],statstype='mean',usetest='nonparametric') 
+M,SEM,tteststr=utilities.getstats(df,'runimmo_index',index=[temp_e,temp_i,temp_u],statstype='mean',usetest=None) 
 print( 'run cells, average index, SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr+'.')
 print(' ')
 
@@ -227,15 +227,15 @@ temp_e = np.intersect1d( immocells,vars()['PFC_excited'] )
 temp_i = np.intersect1d( immocells,vars()['PFC_inhibited'] )
 temp_u = np.intersect1d( immocells,vars()['PFC_unmodulated'] )
 
-M,SEM,tteststr=utilities.getstats(df,'runimmo_index',index=[temp_e,temp_i,temp_u],statstype='mean',usetest='nonparametric')  
+M,SEM,tteststr=utilities.getstats(df,'runimmo_index',index=[temp_e,temp_i,temp_u],statstype='mean',usetest=None)  
 print( 'immobility cells, average index, SWR-excited: '+M[0]+', '+SEM[0]+', SWR-inhibited: '+M[1]+', '+SEM[1]+', SWR-unmodulated: '+M[2]+', '+SEM[2]+'; '+tteststr+'.')
 print(' ')
 
 print('-- supplemental --')
 
-M,SEM,tteststr = utilities.getstats(df,'run_rate',index=[vars()['PFC_modulated'],vars()['PFC_unmodulated']],statstype='mean',returnstring=True) #,usetest='parametric')  
+M,SEM,tteststr = utilities.getstats(df,'run_rate',index=[vars()['PFC_modulated'],vars()['PFC_unmodulated']],statstype='mean',returnstring=True)
 print('run, firing rates SWR-modulated clusters: '+M[0]+', '+SEM[0]+', SWR-unmodulated clusters: '+M[1]+', '+SEM[1]+'; '+tteststr)
-M,SEM,tteststr = utilities.getstats(df,'immo_rate',index=[vars()['PFC_modulated'],vars()['PFC_unmodulated']],statstype='mean',returnstring=True) #,usetest='parametric')  
+M,SEM,tteststr = utilities.getstats(df,'immo_rate',index=[vars()['PFC_modulated'],vars()['PFC_unmodulated']],statstype='mean',returnstring=True)
 print('immobility, firing rates SWR-modulated clusters: '+M[0]+', '+SEM[0]+', SWR-unmodulated clusters: '+M[1]+', '+SEM[1]+'; '+tteststr)
 print(' ')
 
