@@ -12,7 +12,7 @@ import fklab.utilities.yaml as yaml  # import tools to parse YAML
 import numpy as np
 import pandas as pd
 import fklab.geometry.shapes
-import utilities
+import functions.utilities as utilities
 from glob import glob
 import h5py 
 

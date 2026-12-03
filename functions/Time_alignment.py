@@ -15,7 +15,7 @@ from fklab.io.neuralynx.nlx_sync import nlx_start_recording_time
 from fklab.io.spikeGLX.glx_sync import glx_extra_sync_signal
 from fklab.signals.time_alignment import TimeAlignment 
 
-from utilities import get_parameters, concatenate_sessions, get_filenumber
+from functions.utilities import get_parameters, concatenate_sessions, get_filenumber
 
 #%% Loop through all animals and save the time alignment results per session and per probe
 

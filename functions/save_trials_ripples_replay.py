@@ -16,7 +16,7 @@ import pandas as pd
 from glob import glob
 from pathlib import Path
 from fklab.io.neuralynx.nlx_sync import nlx_start_recording_time
-import utilities
+import functions.utilities as utilities
 import fklab.replay
 from fklab.io import spikeGLX
 from fklab.signals.time_alignment import TimeAlignment

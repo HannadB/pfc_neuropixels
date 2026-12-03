@@ -7,7 +7,7 @@ import fklab.segments # import utilities to wpork with time segments
 import pandas as pd
 from glob import glob
 from pathlib import Path
-import utilities
+import functions.utilities as utilities
 import fklab.replay
 import pickle
 import fklab.decode_tools as decode_tools

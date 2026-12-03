@@ -22,7 +22,7 @@ import pickle
 
 def get_parameters(animal):
 
-    with open("config.yaml", "r") as file:
+    with open("configs/config.yaml", "r") as file:
         config = yaml.unsafe_load(file)
 
     return config[animal]
