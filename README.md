@@ -43,12 +43,12 @@ Most figure scripts have three flags at the top:
 |---|---|---|
 | 1b–d | `01_Overview_figure.py` | needs per-session data |
 | 2a–h | `Firingproperties_plot.py` (plots), `Firingproperties_stats.py` (statistics) | `AllFiringProperties.csv` | 
-| 3a | `Firingproperties_plot.py` | `spatial_ratemap.pkl` ❌ missing |
+| 3a | `Firingproperties_plot.py` | `AllFiringProperties.csv` |
 | 3b–f | `Firingproperties_plot.py`, `Firingproperties_stats.py` | `AllFiringProperties.csv` | 
 | 4b, S4b | `prediction_accuracy.py` | `prediction_accuracy.pkl`, `HCprediction_accuracy.pkl` |
 | 4c | `prediction_vs_learning.py` | `prediction_vs_learning.pkl`, `HCprediction_vs_learning.pkl` | 
 | 4d | `prediction_distribution_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` |
-| 4e | ❌ script missing | `prediction_overlap_between_regions.pkl` | 
+| 4e | `prediction_overlap_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_overlap_between_regions.pkl` | 
 | 5a, 5c–d | `predictive_nonpredictive_HPClfp.py` (`region='PFC'`) | `prediction_HPC_LFP.pkl` | 
 | 5b | `predictive_nonpredictive_spiking.py` (`region='PFC'`) | `predictive_spikerates.pkl` | 
 | 6a, 6c–d | `predictive_nonpredictive_HPClfp.py` (`region='HC'`) | `HCprediction_HPC_LFP.pkl` | 
