@@ -62,14 +62,15 @@ rules = ['Allo','Cue']
 
 #%% plot prediction and learning in one figure
 
-plotexamples = False
-
 RECALCULATE=False #whether to calculate from scratch (time consuming)
 SAVE=False #save the results to the 'preprocessed' folder
 LOAD=True #load the previously saved results from the 'preprocessed' folder
 
 if RECALCULATE: 
     
+    plotexamples = False
+
+
     for rule in rules:
         vars()['shift_'+rule]=[]
     
@@ -288,7 +289,7 @@ for R in range(len(rules)):
     plt.plot(scatter+R,[np.mean(tempvars)]*len(scatter),color=colors[R],alpha=0.8,lw=3)
 
     if len(tempvars)>1:
-        M,SEM,teststr = utilities.simplestats([np.hstack(tempvars)],statstype='onesample',popmean=0)
+        M,SEM,teststr = utilities.simplestats([np.hstack(tempvars)],statstype='onesample',usetest='nonparametric',popmean=0)
         print(rules[R]+' lag in trials: '+M[0]+', '+SEM[0]+'; '+teststr)
 
 plt.xticks(np.arange(len(rules)),rules)
@@ -296,3 +297,7 @@ plt.axhline(0,color='grey',linestyle='--')
 plt.ylim(-40,40)
 plt.xlim(-0.3,1.3)
 
+#print the results for both rules together
+M,SEM,teststr = utilities.simplestats([np.hstack(( vars()['shift_Allo'], vars()['shift_Cue'] ))],statstype='onesample',popmean=0)
+print(rules[R]+' lag in trials: '+M[0]+', '+SEM[0]+'; '+teststr)
+        

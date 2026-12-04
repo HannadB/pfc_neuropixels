@@ -31,7 +31,7 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='HC' #region for decoded segments
+region='PFC' #region for decoded segments
 spikeregion = 'PFC' #region of which to look at the spiking behavior
 settings = utilities.get_decodingsettings(region)
 
@@ -248,17 +248,20 @@ if SAVE:
         
 # load the lists that were previously saved
 if LOAD:
+    
+    shufcats = ['real','shuffled']
 
     with open(filename, "rb") as file:
         alldict = pickle.load(file)
     
     for pred in predictioncats:
         for area in mazeareas:
+            for s in shufcats:
     
-            vars()['SWR_histogram_'+pred+'_'+area] = alldict[pred][area]['real']['SWR_histogram']
-            vars()['theta_histogram_'+pred+'_'+area] = alldict[pred][area]['real']['theta_histogram']
-            vars()['allthetaphase_'+pred+'_'+area] = alldict[pred][area]['real']['allthetaphase']
-        
+                vars()['SWR_histogram_'+pred+'_'+area+'_'+s] = alldict[pred][area][s]['SWR_histogram']
+                vars()['theta_histogram_'+pred+'_'+area+'_'+s] = alldict[pred][area][s]['theta_histogram']
+                vars()['allthetaphase_'+pred+'_'+area+'_'+s] = alldict[pred][area][s]['allthetaphase']
+            
 #%% plot the SWR histograms per segment type
 
 area = 'all'
@@ -274,13 +277,13 @@ for plotv in plotvars:
     
     ylim=0.10 if plotv=='theta' else 0.30
     
-    localhist = np.mean( vars()[plotv+'_histogram_local_'+area],axis=0 )
+    localhist = np.mean( vars()[plotv+'_histogram_local_'+area+'_real'],axis=0 )
     
     for P in range(len(predictioncats)):
         
         pred = predictioncats[P]
         
-        tempvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area] )
+        tempvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area+'_real'] )
         #tempvars = tempvars[ np.flatnonzero(~np.isnan(tempvars)) ] #temove NaNs
         tempmean = np.mean(tempvars,axis=0)
         tempsem=np.std(tempvars)/np.sqrt(tempvars.shape[0])
@@ -292,9 +295,21 @@ for plotv in plotvars:
         if plotv=='theta':
             ax[P].set_xticks([-np.pi,-np.pi/2,0,np.pi/2,np.pi],['-pi','-pi/2','0','pi/2','pi'])
             
-        temphist = np.mean( vars()[plotv+'_histogram_'+predictioncats[P]+'_'+area],axis=0 )
-        K,pval = scistats.kstest(localhist,temphist)
-        print(plotv+' histogram, '+predictioncats[P]+', Kolmogorov-Smirnov difference in distributions: K='+str(round(K,2))+', p='+str(round(pval,3))[1:])
+        #compare to shuffle:
+        shuffledvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area+'_shuffled'] )
+        shuffledmean = np.mean(shuffledvars,axis=0)
+        shuffledsem=np.std(shuffledvars)/np.sqrt(shuffledvars.shape[0])
+            
+        ax[P].errorbar(xtemp,shuffledmean,yerr=shuffledsem,marker='o',color='k',alpha=0.2 )
+        if plotv=='SWR':    
+            #comparison of bin 0
+            M,SEM,pstring = utilities.simplestats(values=[tempvars[:,10],shuffledvars[:,10]])
+            #K,pval = scistats.kstest(tempmean,shuffledmean) #(tempmean,localhist)
+            print(plotv+' histogram, '+predictioncats[P]+', real: '+M[0]+', '+SEM[0]+', shuffled: '+M[1]+', '+SEM[1]+', '+pstring)
+        elif plotv=='theta':
+            #comparison of the curve
+            K,pval = scistats.kstest(tempmean,shuffledmean)
+            print(plotv+' histogram, '+predictioncats[P]+', Kolmogorov-Smirnov difference in distributions: K='+str(round(K,2))+', p='+str(round(pval,3))[1:])
     print(' ')
             
     plt.show()

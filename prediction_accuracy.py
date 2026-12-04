@@ -631,7 +631,7 @@ for p in performance:
 
 #%% plot the prediction accuracy at the start per learning category
 
-k='full'
+k='center'
 p = 'all'
 learning = ['notlearnt','learnt']
 rules = ['Allo','Cue']
@@ -670,9 +670,9 @@ for L in range(len(learning)):
 
 p = 'all'
 
-rules=['all'] #'Allo','Cue']
+rules=['all','Allo','Cue']
 learning = ['notlearnt','learnt']
-kernels=['full']
+kernels=['center']
 
 for l in learning:
     print('---rule '+l+'---')
