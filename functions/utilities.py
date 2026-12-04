@@ -1184,9 +1184,9 @@ def simplestats(values,statstype='paired',popmean=0,usetest=None,returnstring=Tr
         if statstype=='paired':
             if usetest=='parametric': #values are normally distributed
                 #perform ANOVA 
-                """ !! should be repeated measures anova """
+                # """ !! should be repeated measures anova """
                 print('test not correct, look for repeated measures anova')
-                result = scistats.f_oneway( allvalues[:,0], allvalues[:,1], allvalues[:,2])
+                result = scistats.f_oneway( values[0], values[1], values[2])
                 pval=result.pvalue
                 F=result.statistic
                 pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
@@ -1194,11 +1194,11 @@ def simplestats(values,statstype='paired',popmean=0,usetest=None,returnstring=Tr
             
             elif usetest=='nonparametric': #use a non-parametric test
             
-                result = scistats.friedmanchisquare( allvalues[:,0], allvalues[:,1], allvalues[:,2])
+                result = scistats.friedmanchisquare( values[0], values[1], values[2])
                 pval=result.pvalue
                 F=result.statistic
                 pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-                tteststr = 'Friedman Chi-square: X('+degrfr+')='+str(round(F,2))+', '+pstring
+                tteststr = 'Friedman test: X2('+degrfr+')='+str(round(F,2))+', '+pstring
         else: #independent samples        
         
             if usetest=='parametric': #values are normally distributed
@@ -1494,14 +1494,13 @@ def getstats_paired(df,varsnames,index,statstype='mean',threshold=[],returnstrin
 
         if usetest == 'parametric':
             #perform ANOVA
-            """ !! should be repeated measures anova """
-            print('test not correct, look for repeated measures anova')
-            result = scistats.f_oneway( allvalues[:,0], allvalues[:,1], allvalues[:,2], allvalues[:,3])
-            pval=result.pvalue
-            F=result.statistic
-            pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
-            tteststr = 'ANOVA: F('+degrfr+')='+str(round(F,2))+', '+pstring
-        
+            #repeated-measures ANOVA across the conditions, within sessions
+            n = allvalues.shape[0]
+            long = pd.DataFrame([ (s,g,allvalues[s,g]) for g in range(allvalues.shape[1]) for s in range(n) ], columns=['session','condition','value'])
+            row = AnovaRM(long,'value','session',within=['condition']).fit().anova_table.iloc[0]
+            tteststr = ('repeated-measures ANOVA: F('+str(int(row['Num DF']))+','+str(int(row['Den DF']))+')='
+            +str(round(row['F Value'],2))+', '+_pstring(row['Pr > F']))
+            
         elif usetest == 'nonparametric':
         
             result = scistats.friedmanchisquare( allvalues[:,0], allvalues[:,1], allvalues[:,2], allvalues[:,3])

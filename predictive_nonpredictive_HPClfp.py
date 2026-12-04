@@ -31,8 +31,7 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='PFC' #region for decoded segments
-spikeregion = 'PFC' #region of which to look at the spiking behavior
+region='HC' #region for decoded segments
 settings = utilities.get_decodingsettings(region)
 
 indextype = 'awake'
@@ -331,13 +330,13 @@ width = np.diff(bins)[0]
 
 values=[]
 
-allsamples = vars()['allthetaphase_'+pred+'_'+area]
+allsamples = vars()['allthetaphase_'+pred+'_'+area+'_real']
 
 for P in range(len(predictioncats)):
     
     pred = predictioncats[P]
     
-    tempvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area] ) #* 100
+    tempvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area+'_real'] ) #* 100
     tempmean = np.mean(tempvars,axis=0)
     pval,z = utilities.rayleigh(centerbins,tempmean)
     
@@ -356,7 +355,7 @@ for P in range(len(predictioncats)):
 
     for SESSION in range(len(allsamples)):
         
-        sessionsamples = np.hstack( vars()['allthetaphase_'+pred+'_'+area][SESSION] )
+        sessionsamples = np.hstack( vars()['allthetaphase_'+pred+'_'+area+'_real'][SESSION] )
         
         binned_sessionsamples,_ = np.histogram(sessionsamples, bins=nbins_theta, range=range_theta)
         normalized_samples = binned_sessionsamples / np.sum(binned_sessionsamples) * 100
@@ -430,10 +429,10 @@ for P in range(len(predictioncats)):
     
     pred = predictioncats[P]
     
-    allsamples = np.vstack( vars()['allthetaphase_'+pred+'_'+area] )
+    allsamples = np.vstack( vars()['allthetaphase_'+pred+'_'+area+'_real'] )
     
     #binned_samples,_ = np.histogram(allsamples, bins=nbins_theta, range=range_theta)
-    binned_samples = np.mean( vars()['theta_histogram_'+pred+'_'+area] , axis=0)
+    binned_samples = np.mean( vars()['theta_histogram_'+pred+'_'+area+'_real'] , axis=0)
     normalized_samples = binned_samples / np.sum(binned_samples) * 100
         
     #get the circular uniformity stat for this session
@@ -455,9 +454,9 @@ for P in range(len(predictioncats)):
         #for each session, add an average histogram of the length of samples from that session
         if statsmeasure=='rayleigh_normalized':
             random_samples = []
-            for SESSION in range(len(vars()['allthetaphase_'+pred+'_'+area] )):
+            for SESSION in range(len(vars()['allthetaphase_'+pred+'_'+area+'_real'] )):
                     
-                lensamples = len(vars()['allthetaphase_'+pred+'_'+area][SESSION]) #len(allsamples)
+                lensamples = len(vars()['allthetaphase_'+pred+'_'+area+'_real'][SESSION]) #len(allsamples)
                 random_array = 2*np.pi*np.random.rand(lensamples) - np.pi # uniformly distributed on [0,2*pi]
                 
                 binned_samples,_ = np.histogram(random_array, bins=nbins_theta, range=range_theta)

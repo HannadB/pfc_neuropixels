@@ -34,7 +34,7 @@ warnings.filterwarnings("ignore")
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='PFC' #region for decoded segments
+region='HC' #region for decoded segments
 spikeregion = 'PFC' #region of which to look at the spiking behavior
 settings = utilities.get_decodingsettings(region)
 
@@ -383,7 +383,7 @@ if LOAD:
 #%% plot the spike rates per segment type (predictive/nonpredictive) for SWR excited, inhibited and non-modulated cells
 
 theta = 'all'
-area = 'center'
+area = 'all'
 qua = 'good'
 
 predictioncats = ['local','nonpredictive','predictive']
@@ -411,7 +411,7 @@ for F in range(len(predictioncats)):
             plt.bar(F+offsets[SWR],tempmean,yerr=tempsem,width=width,fill=False,edgecolor=edgecolors[F],alpha=0.5)
 
 plt.xticks(np.arange(len(predictioncats)),predictioncats)
-#plt.ylim(0,0.3)
+plt.ylim(-0.2,0.6)
 plt.ylabel('Spike rate (z-score)')
 plt.show()
 
@@ -430,12 +430,12 @@ for pred in predictioncats:
     values = []
     for swr in ripplemods:
         tempvars =  np.hstack( vars()['spikerates_'+pred+'_'+theta+'_'+swr+'_'+area+'_'+qua])
-        tempvars = tempvars[np.flatnonzero(~np.isnan(tempvars))]
+        tempvars[np.flatnonzero(np.isnan(tempvars))] = np.nanmedian(tempvars)
         values.append(tempvars)
-
-    Means,SEMs,teststr = utilities.simplestats(values,statstype='independent')
+    
+    Means,SEMs,teststr = utilities.simplestats(values,statstype='paired')
     print('stats '+pred+' segments')
-    print('z-scored spiking of SWR-'+ripplemods[0]+' clusters: '+Means[0]+', '+SEMs[0]+', SWR-'+ripplemods[1]+' clusters: '+Means[1]+', '+SEMs[1]+', SWR-'+ripplemods[2]+' clusters: '+Means[2]+', '+SEMs[2]+', '+teststr )
+    print('z-scored firing rates of SWR-'+ripplemods[0]+' neurons: '+Means[0]+', '+SEMs[0]+', SWR-'+ripplemods[1]+' neurons: '+Means[1]+', '+SEMs[1]+', SWR-'+ripplemods[2]+' neurons: '+Means[2]+', '+SEMs[2]+', '+teststr )
 
 #%% SWR modulation stats - test per modulation category
 
@@ -455,7 +455,8 @@ for swr in ripplemods:
 
     Means,SEMs,teststr = utilities.simplestats(values,statstype='independent')
     print('stats SWR-'+swr+' clusters:')
-    print('z-scored spiking during '+predictioncats[0]+' segments: '+Means[0]+', '+SEMs[0]+', '+predictioncats[1]+' segments: '+Means[1]+', '+SEMs[1]+', '+teststr )
+    print('z-scored firing rates during representations of alternative choice: '+Means[0]+', '+SEMs[0]+
+          ', during representations of upcoming choice: '+Means[1]+', '+SEMs[1]+', '+teststr )
     #print('z-scored spiking during '+predictioncats[0]+' segments: '+Means[0]+', '+SEMs[0]+', '+predictioncats[1]+' segments: '+Means[1]+', '+SEMs[1]+', '+predictioncats[2]+' segments: '+Means[2]+', '+SEMs[2]+', '+teststr )
 
 #%% plot the spike rates per segment type (predictive/nonpredictive) for theta phase locked and non-phaselocked clusters
