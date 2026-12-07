@@ -117,6 +117,7 @@ for region in regions:
 # plt.plot(timerangevel, abs(vel)*(yspacing/5)+y[-1], color='k',linewidth=1)
 plt.xlim(15,20)  
 plt.yticks( np.arange(0,y[-1],y[-1]/5), np.round(np.arange(0,y[-1],y[-1]/5) / (ylength+yspacing),2) ) 
+plt.savefig('figures/Fig_1b.svg')
 plt.show()
 
 

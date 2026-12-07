@@ -31,8 +31,12 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='HC' #region for decoded segments
+region='PFC' #region for decoded segments
 settings = utilities.get_decodingsettings(region)
+
+figurefolder = 'figures/'
+figurenumber = '5' if region=='PFC' else '6'
+savefigs = True
 
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
@@ -307,14 +311,19 @@ for plotv in plotvars:
             print(plotv+' histogram, '+predictioncats[P]+', real: '+M[0]+', '+SEM[0]+', shuffled: '+M[1]+', '+SEM[1]+', '+pstring)
         elif plotv=='theta':
             #comparison of the curve
-            K,pval = scistats.kstest(tempmean,shuffledmean)
-            print(plotv+' histogram, '+predictioncats[P]+', Kolmogorov-Smirnov difference in distributions: K='+str(round(K,2))+', p='+str(round(pval,3))[1:])
+            print('stats a bit slow')
+            # K, pval = utilities.watson_u2_test(np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_real']),
+            #                        np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_shuffled']))
+            # print(plotv+' histogram, '+predictioncats[P]+', Watsons U² two-sample test: U²='+str(round(K,2))+', p='+str(round(pval,3))[1:])
     print(' ')
-            
+    
+    if savefigs:
+        figurepanel = 'a' if plotv=='SWR' else 'c'
+        plt.savefig(figurefolder+'Fig_'+figurenumber+figurepanel+'.svg')
+        
     plt.show()
         
 
-    
 #%% for theta phase, plot the circular uniformity
 
 area = 'all'
@@ -348,6 +357,10 @@ for P in range(len(predictioncats)):
     ax.set_yticklabels([])
     ax.set_theta_zero_location('S')
     ax.set_ylim(0,0.08)
+    
+    if savefigs:
+        plt.savefig(figurefolder+'Fig_'+figurenumber+'d_left_'+pred+'.svg')
+        
     plt.show()
  
     #get the circular uniformity per session
@@ -504,4 +517,7 @@ ax[1].yaxis.set_visible(False)
     
 #plt.xticks(np.arange(2),predictioncats)
 #plt.ylim(0,0.15)
+
+if savefigs:
+    plt.savefig(figurefolder+'Fig_'+figurenumber+'d_right.svg')
 plt.show()

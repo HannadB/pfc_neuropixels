@@ -1227,7 +1227,28 @@ def simplestats(values,statstype='paired',popmean=0,usetest=None,returnstring=Tr
         tteststr = pval
         
     return Means,SEMs,tteststr 
-        
+
+def watson_u2(a, b):
+    """Watson's two-sample U2 statistic for circular data (angles in radians)"""
+    a, b = np.mod(np.ravel(a), 2*np.pi), np.mod(np.ravel(b), 2*np.pi)
+    n1, n2 = len(a), len(b)
+    N = n1 + n2
+    pooled = np.sort(np.concatenate([a, b]))
+    d = np.searchsorted(np.sort(a), pooled, side='right')/n1 - np.searchsorted(np.sort(b), pooled, side='right')/n2
+    return n1*n2/N**2 * (np.sum(d**2) - np.sum(d)**2/N)
+
+def watson_u2_test(a, b, n_permutations=10000, seed=0):
+    """Watson's U2 two-sample test with a permutation p-value; returns (U2, p)"""
+    a, b = np.ravel(a)[~np.isnan(np.ravel(a))], np.ravel(b)[~np.isnan(np.ravel(b))]
+    rng = np.random.default_rng(seed)
+    observed = watson_u2(a, b)
+    pooled = np.concatenate([a, b])
+    count = 0
+    for _ in range(n_permutations):
+        p = rng.permutation(pooled)
+        count += watson_u2(p[:len(a)], p[len(a):]) >= observed
+    return observed, (count + 1) / (n_permutations + 1)
+       
 def _sessionvalues(df,varsname,tempindex,statstype,threshold,absvalues):
     """one value per session (mean, or percentage passing a threshold) for a group of clusters
     returns a dictionary {(animal, session): value}"""

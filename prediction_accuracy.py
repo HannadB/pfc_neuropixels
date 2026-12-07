@@ -30,6 +30,9 @@ animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 region='PFC' #decoding region
 settings = utilities.get_decodingsettings(region)
 
+figurefolder = 'figures/'
+savefigs = True
+
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
 #differentiate the four different arm positions
@@ -629,7 +632,7 @@ for p in performance:
     plt.axhline(0,color='k',linestyle='--')
     plt.ylim(-1,1.2)
 
-#%% plot the prediction accuracy at the start per learning category
+#%% plot the prediction accuracy at the center per learning category
 
 k='center'
 p = 'all'
@@ -666,6 +669,10 @@ for L in range(len(learning)):
     plt.axhline(0,color='k',linestyle='--')
     plt.ylim(-1,1.2)
     
+if savefigs:
+    plt.savefig(figurefolder+'Fig_4b.svg')
+plt.show()    
+
 #%% print stats learnt / not learnt
 
 p = 'all'

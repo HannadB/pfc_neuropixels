@@ -28,6 +28,9 @@ animals = ["Andy","Collin","Eric","Felix","Ignacio"]
 region='PFC'
 settings = utilities.get_decodingsettings(region)
 
+figurefolder = 'figures/'
+savefigs = True
+
 indextype = 'awake'
 narms = settings['narms']
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
@@ -297,7 +300,11 @@ plt.axhline(0,color='grey',linestyle='--')
 plt.ylim(-40,40)
 plt.xlim(-0.3,1.3)
 
+if savefigs:
+    plt.savefig(figurefolder+'Fig_4c.svg')
+plt.show()    
+
 #print the results for both rules together
 M,SEM,teststr = utilities.simplestats([np.hstack(( vars()['shift_Allo'], vars()['shift_Cue'] ))],statstype='onesample',popmean=0)
-print(rules[R]+' lag in trials: '+M[0]+', '+SEM[0]+'; '+teststr)
+print('Overall lag in trials: '+M[0]+', '+SEM[0]+'; '+teststr)
         

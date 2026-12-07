@@ -24,6 +24,9 @@ df = pd.read_csv(filename)
 Dropbadclusters = True #whether to drop the clusters that didn't pass the quality metrics cutoff
 Dropinterneurons = True
 
+figurefolder = 'figures/'
+savefigs = True
+
 plotmixed=False
 
 # Drop bad clusters
@@ -43,6 +46,7 @@ if Dropinterneurons:
 subregions = ['dorsal','ventral']
 allregions = ['HC','dorsal','ventral']
 
+ripplemod=['excited','inhibited','unmodulated']
 
 colorssub=['olive','steelblue'] #['pink','blue','green']
 colorsall=['k','olive','steelblue'] #,'green']
@@ -151,6 +155,11 @@ plt.ylabel("Number of good clusters")
 
 print('Up to '+str(int(np.nanmax(np.vstack(clusterspersession))))+' clusters were differentiated from a single subregion per session')
 
+if savefigs:
+    plt.savefig(figurefolder+'Fig_1d.svg')
+    
+plt.show()
+
 #for the table:
 # for R in range(len(allregions)):
 #     print(allregions[R]+':')
@@ -189,7 +198,9 @@ for indextype in indextypes:
                 
     plt.xticks(np.arange(len(subregions)),subregions)
     plt.ylabel('Average ripple modulation')  
-    plt.ylim(-0.2,0.4)
+    plt.ylim(-0.15,0.2)
+    if indextype=='awake' and savefigs==True:
+        plt.savefig(figurefolder+'Fig_2c.svg')
     plt.show()
     
 #%% Ripple modulation - percent of clusters
@@ -230,7 +241,9 @@ for indextype in indextypes:
 
     plt.xticks(np.arange(len(subregions)),subregions)
     plt.ylabel('Percentage of clusters that is modulated')  
-    plt.ylim(0,30)
+    plt.ylim(0,20)
+    if indextype=='awake' and savefigs==True:
+        plt.savefig(figurefolder+'Fig_2d.svg')
     plt.show()
     
 #%% also plot auto correlation, awake, ITI and sleep ripple mod
@@ -308,6 +321,8 @@ for indextype in indextypes:
     plt.xticks(np.arange(len(subregions)),subregions) 
     plt.ylabel('Firing rate (Hz)') 
     plt.ylim(0,13)
+    if indextype=='awake' and savefigs==True:
+        plt.savefig(figurefolder+'Fig_2e.svg')
     plt.show()
     
 #%% Plot bargraphs spatial tuning
@@ -329,6 +344,8 @@ for SUB in range(len(allregions)):
 plt.xticks(np.arange(len(allregions)),allregions)
 plt.ylabel('Average score')  
 plt.ylim(0,1)
+if savefigs:
+    plt.savefig(figurefolder+'Fig_3b_left.svg')
 plt.show()
 
 # also differentiate between SWR modulated and non-modulated clusters    
@@ -362,6 +379,8 @@ for SUB in range(len(subregions)):
 plt.xticks(np.arange(len(subregions)),subregions)  
 plt.ylim(0,0.5)
 #plt.yticks(np.arange(0,0.25,0.05))
+if savefigs:
+    plt.savefig(figurefolder+'Fig_3b_right.svg')
 plt.show()
 
 #%% spatial tuning percentages
@@ -439,10 +458,12 @@ for SUB in range(len(allregions)):
 
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
 
-plt.ylim(0,45)
+plt.ylim(0,50)
 plt.axhline(15,color='white',linestyle='--')
 plt.xticks(np.arange(len(allregions)),allregions)
 plt.ylabel('% of clusters')  
+if savefigs:
+    plt.savefig(figurefolder+'Fig_3d_left.svg')
 plt.show()
 
 # height of the index - max of three categories
@@ -473,7 +494,9 @@ for SUB in range(len(subregions)):
         plt.bar(SUB+offsets[P],M[P]['mean'],yerr=SEM[P],fill=fills[P],hatch=hatch[P],color=colorssub[SUB],width=width,edgecolor=colorssub[SUB])   
 
 plt.xticks(np.arange(len(subregions)),subregions)  
-plt.ylim(0,0.6)
+plt.ylim(0,0.8)
+if savefigs:
+    plt.savefig(figurefolder+'Fig_3d_right.svg')
 plt.show()
     
 #%% Head direction selectivity per category
@@ -544,7 +567,9 @@ for SUB in range(len(allregions)):
 
 plt.xticks(np.arange(len(allregions)),allregions)
 plt.ylabel('Percentage of clusters that shows cycle skipping')  
-plt.ylim(0,55)
+plt.ylim(0,70)
+if savefigs:
+    plt.savefig(figurefolder+'Fig_3f_left.svg')
 plt.show()
     
 #  Height of the cycle skipping index (only for cycle skipping clusters)
@@ -583,7 +608,9 @@ for SUB in range(len(subregions)):
     for P in range(len(M)):
         plt.bar(SUB+offsets[P],M[P]['mean'],yerr=SEM[P],fill=fills[P],hatch=hatch[P],color=colorssub[SUB],width=width,edgecolor=colorssub[SUB])   
     
-#plt.ylim(0,35)
+plt.ylim(0,40)
+if savefigs:
+    plt.savefig(figurefolder+'Fig_3f_right.svg')
 plt.show()
 
 #%% Plot Theta phase locking
@@ -603,6 +630,8 @@ for SUB in range(len(allregions)):
 plt.xticks(np.arange(len(allregions)),allregions)
 plt.ylabel('Percentage of clusters that is modulated')  
 plt.ylim(0,100)
+if savefigs:
+    plt.savefig(figurefolder+'Fig_2f.svg')
 plt.show()
 
 # Then plot the phase locking of SWR modulated and non-modulated clusters
@@ -639,6 +668,8 @@ for SUB in range(len(subregions)):
         plt.bar(SUB+offsets[P],M[P]['mean'],yerr=SEM[P],fill=fills[P],hatch=hatch[P],color=colorssub[SUB],width=width,edgecolor=colorssub[SUB])   
     
 plt.ylim(0,85)
+if savefigs:
+    plt.savefig(figurefolder+'Fig_2g.svg')
 plt.show()
 
 #%% Plot correlation between spiking rate and running speed
@@ -871,8 +902,6 @@ for SUB in range(len(subregions)):
 
 #%% Plot the spike rates during run, immobility and swrs
 
-ripplemod=['excited','inhibited','unmodulated']
-
 for swr in ripplemod:
     
     plt.figure(figsize=(3,5),dpi=dpi)
@@ -917,6 +946,8 @@ for SUB in range(len(subregions)):
         #ax.set_yticklabels([])
         plt.ylim(0,0.6)
         ax.set_theta_zero_location('S')
+        if savefigs:
+            plt.savefig(figurefolder+'Fig_2h_left_'+swr+'_'+subregions[SUB]+'.svg')
         plt.show()
 
 #%% plot the distribution of theta phase preferences
@@ -953,3 +984,8 @@ for swr in ripplemod:
     print('SWR-'+swr+' clusters, theta phase locking dorsal vs ventral')
     print('Kolmogorov-Smirnov difference in distributions: K='+str(round(K,2))+', '+pstring)
     print(' ')
+    
+    if savefigs:
+        plt.savefig(figurefolder+'Fig_2h_right_'+swr+'.svg')
+    plt.show()
+

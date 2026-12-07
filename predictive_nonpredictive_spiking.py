@@ -34,9 +34,13 @@ warnings.filterwarnings("ignore")
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='HC' #region for decoded segments
-spikeregion = 'PFC' #region of which to look at the spiking behavior
+region='PFC' #region for decoded segments (HC or PFC)
+spikeregion = 'PFC' #region of which to look at the spiking behavior (always PFC for paper analyses)
 settings = utilities.get_decodingsettings(region)
+
+figurefolder = 'figures/'
+figurenumber = '5' if region=='PFC' else '6'
+savefigs = True
 
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
@@ -413,6 +417,8 @@ for F in range(len(predictioncats)):
 plt.xticks(np.arange(len(predictioncats)),predictioncats)
 plt.ylim(-0.2,0.6)
 plt.ylabel('Spike rate (z-score)')
+if savefigs:
+    plt.savefig(figurefolder+'Fig_'+figurenumber+'b.svg')
 plt.show()
 
 #%% SWR modulation stats
@@ -453,7 +459,7 @@ for swr in ripplemods:
         tempvars = np.hstack( vars()['spikerates_'+pred+'_'+theta+'_'+swr+'_'+area+'_'+qua] )
         values.append( tempvars[np.flatnonzero(~np.isnan(tempvars))] )
 
-    Means,SEMs,teststr = utilities.simplestats(values,statstype='independent')
+    Means,SEMs,teststr = utilities.simplestats(values,statstype='paired')
     print('stats SWR-'+swr+' clusters:')
     print('z-scored firing rates during representations of alternative choice: '+Means[0]+', '+SEMs[0]+
           ', during representations of upcoming choice: '+Means[1]+', '+SEMs[1]+', '+teststr )
