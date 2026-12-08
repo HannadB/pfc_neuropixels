@@ -31,12 +31,18 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='PFC' #region for decoded segments
+region='PFC' #region for decoded segments ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
 figurenumber = '5' if region=='PFC' else '6'
 savefigs = True
+
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
 
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
@@ -295,8 +301,10 @@ for plotv in plotvars:
         ax[P].bar(xtemp,tempmean,yerr=tempsem,width=np.diff(xtemp)[0],edgecolor=edgecolors[P],color='grey',alpha=0.5)
         ax[P].set_title(pred+' segments')
         ax[P].set_ylim(0,ylim)
+        # ax[P].yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
+        
         if plotv=='theta':
-            ax[P].set_xticks([-np.pi,-np.pi/2,0,np.pi/2,np.pi],['-pi','-pi/2','0','pi/2','pi'])
+            ax[P].set_xticks([-np.pi,-np.pi/2,0,np.pi/2,np.pi],['-π','-π/2','0','π/2','π'])
             
         #compare to shuffle:
         shuffledvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area+'_shuffled'] )
@@ -312,9 +320,9 @@ for plotv in plotvars:
         elif plotv=='theta':
             #comparison of the curve
             print('stats a bit slow')
-            # K, pval = utilities.watson_u2_test(np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_real']),
-            #                        np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_shuffled']))
-            # print(plotv+' histogram, '+predictioncats[P]+', Watsons U² two-sample test: U²='+str(round(K,2))+', p='+str(round(pval,3))[1:])
+            # U, pval = utilities.watson_u2_test(np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_real']),
+            #                         np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_shuffled']))
+            # print(plotv+' histogram, '+predictioncats[P]+', Watsons U² two-sample test: U²='+str(round(U,2))+', p='+str(round(pval,3))[1:])
     print(' ')
     
     if savefigs:

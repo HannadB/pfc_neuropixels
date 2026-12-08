@@ -16,6 +16,9 @@ import matplotlib.pyplot as plt
 import functions.utilities as utilities
 import pickle
 
+
+from matplotlib.ticker import PercentFormatter
+
 #%% Parameters
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
@@ -26,6 +29,12 @@ Dropinterneurons = True
 
 figurefolder = 'figures/'
 savefigs = True
+
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
 
 plotmixed=False
 
@@ -342,7 +351,7 @@ for SUB in range(len(allregions)):
     
 #plt.ylim(bottom=1) #the minimum score is 1
 plt.xticks(np.arange(len(allregions)),allregions)
-plt.ylabel('Average score')  
+#plt.ylabel('Average score')  
 plt.ylim(0,1)
 if savefigs:
     plt.savefig(figurefolder+'Fig_3b_left.svg')
@@ -377,7 +386,7 @@ for SUB in range(len(subregions)):
 
 #plt.ylim(bottom=1)
 plt.xticks(np.arange(len(subregions)),subregions)  
-plt.ylim(0,0.5)
+plt.ylim(0,0.7)
 #plt.yticks(np.arange(0,0.25,0.05))
 if savefigs:
     plt.savefig(figurefolder+'Fig_3b_right.svg')
@@ -462,6 +471,7 @@ plt.ylim(0,50)
 plt.axhline(15,color='white',linestyle='--')
 plt.xticks(np.arange(len(allregions)),allregions)
 plt.ylabel('% of clusters')  
+
 if savefigs:
     plt.savefig(figurefolder+'Fig_3d_left.svg')
 plt.show()
@@ -548,7 +558,9 @@ for pl in allpl:
             plt.bar(SUB+offsets[P],M[P]['mean'],yerr=SEM[P],fill=fills[P],hatch=hatch[P],color=colorssub[SUB],width=width,edgecolor=colorssub[SUB])   
     
     plt.xticks(np.arange(len(subregions)),subregions)  
-    plt.ylim(-0.6,0.6)
+    plt.ylim(-0.6,0.8)
+    if savefigs:
+        plt.savefig(figurefolder+'Fig_S3b_'+pl+'.svg')
     plt.show()
 
 #%% Plot Theta cycle skipping
@@ -566,7 +578,7 @@ for SUB in range(len(allregions)):
     plt.bar(SUB,M[0]['mean'],yerr=SEM[0],fill=True,color=colorsall[SUB],width=width,edgecolor=colorsall[SUB])   
 
 plt.xticks(np.arange(len(allregions)),allregions)
-plt.ylabel('Percentage of clusters that shows cycle skipping')  
+#plt.ylabel('Percentage of clusters that shows cycle skipping')  
 plt.ylim(0,70)
 if savefigs:
     plt.savefig(figurefolder+'Fig_3f_left.svg')
@@ -581,9 +593,8 @@ hatch = [None,'//',None] if plotmixed==False else [None,'//',None,'xx']
 width=0.2 if plotmixed == False else 0.1
 
 plt.figure(dpi=dpi,figsize=(4,5))
-plt.title('Theta cycle skipping')
+plt.title('Theta cycle skipping, percentage of neurons')
 plt.xticks(np.arange(len(subregions)),subregions)
-plt.ylabel('Percentage of neurons')
 plotvar='cycle_skipping_index'#'csi_trajec' #'cycle_skipping_index'
 
 for SUB in range(len(subregions)):
@@ -966,26 +977,47 @@ for swr in ripplemod:
         
         index = np.intersect1d(thetacells, vars()[subregions[SUB]+'_'+swr])
         means = df['thetaphase_mean'][index].values
-        rbars = df['thetaphase_rbar'][index].values
-
+        
+        vars()['values_'+swr+'_'+subregions[SUB]] = means 
+        
         color = colorssub[SUB]
         
         hist,bins = np.histogram(means,bins=20,range=[-np.pi,np.pi])
         centerbins = bins[0:-1] + np.diff(bins)[0]/2
-        #hist = hist / np.sum(hist) * 100 #normalize the histogram so that the total number is the same
-        vars()['hist_'+swr+'_'+subregions[SUB]] = hist
+        hist = hist / np.sum(hist) #normalize the histogram to get the fraction instead of counts
+        
         
         ax[SUB].bar(centerbins,hist,color=colorssub[SUB],edgecolor='k',width=np.diff(bins)[0])
+        ax[SUB].yaxis.set_major_formatter(PercentFormatter(1,decimals=0))
         
     ax[SUB].set_xticks([-np.pi,-np.pi/2,0,np.pi/2,np.pi])
-    ax[SUB].set_xticklabels(['-pi','-pi/2','0','pi/2','pi'])
-    K,pval = scistats.kstest(vars()['hist_'+swr+'_dorsal'],vars()['hist_'+swr+'_ventral'])
+    ax[SUB].set_xticklabels(['-π','-π/2','0','π/2','π'])
+    
+    #KS test
+    # K,pval = scistats.kstest(vars()['hist_'+swr+'_dorsal'],vars()['hist_'+swr+'_ventral'])
+    # pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
+    # print('SWR-'+swr+' clusters, theta phase locking dorsal vs ventral')
+    # print('Kolmogorov-Smirnov difference in distributions: K='+str(round(K,2))+', '+pstring)
+    # print(' ')
+    
+    #Watson's U test
+    U, pval = utilities.watson_u2_test(vars()['values_'+swr+'_dorsal'],vars()['values_'+swr+'_ventral'])
     pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
     print('SWR-'+swr+' clusters, theta phase locking dorsal vs ventral')
-    print('Kolmogorov-Smirnov difference in distributions: K='+str(round(K,2))+', '+pstring)
+    print('Watsons U² two-sample test: U²='+str(round(U,2))+', '+pstring)
     print(' ')
     
     if savefigs:
         plt.savefig(figurefolder+'Fig_2h_right_'+swr+'.svg')
     plt.show()
 
+#Watson's U test for excited and inhibted together:
+values_modulated_dorsal = np.hstack(( vars()['values_excited_dorsal'], vars()['values_inhibited_dorsal'] ))
+values_modulated_ventral = np.hstack(( vars()['values_excited_ventral'], vars()['values_inhibited_ventral'] ))
+U, pval = utilities.watson_u2_test(values_modulated_dorsal,values_modulated_ventral)
+pstring = 'p<.001' if pval<.001 else 'p='+'{0:.3f}'.format(pval)[1:]
+print('SWR-modulated clusters, theta phase locking dorsal vs ventral')
+print('Watsons U² two-sample test: U²='+str(round(U,2))+', '+pstring)
+print(' ')
+    
+    

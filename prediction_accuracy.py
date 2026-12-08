@@ -27,11 +27,23 @@ warnings.filterwarnings("ignore")
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='PFC' #decoding region
+region='PFC' #decoding region ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
 savefigs = True
+figurenumber = '4' if region=='PFC' else 'S4'
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
+
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
 
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
@@ -637,6 +649,7 @@ for p in performance:
 k='center'
 p = 'all'
 learning = ['notlearnt','learnt']
+learninglabels = ['rule not learned','rule learned']
 rules = ['Allo','Cue']
 
 plt.figure(dpi=400,figsize=(4.5,5))
@@ -665,19 +678,19 @@ for L in range(len(learning)):
         plt.plot(L+scatter,tempvars,color=colors[R],marker='o',linestyle='None',markersize=5,alpha=0.5)
         plt.plot(L+scatter, [np.mean(tempvars)]*len(tempvars),color=colors[R],lw=3,alpha=1)
         
-    plt.xticks(np.arange(len(learning)),learning)
+    plt.xticks(np.arange(len(learning)),learninglabels)
     plt.axhline(0,color='k',linestyle='--')
     plt.ylim(-1,1.2)
     
 if savefigs:
-    plt.savefig(figurefolder+'Fig_4b.svg')
+    plt.savefig(figurefolder+'Fig_'+figurenumber+'b.svg')
 plt.show()    
 
 #%% print stats learnt / not learnt
 
 p = 'all'
 
-rules=['all','Allo','Cue']
+rules=['all'] #,'Allo','Cue']
 learning = ['notlearnt','learnt']
 kernels=['center']
 

@@ -42,6 +42,12 @@ figurefolder = 'figures/'
 figurenumber = '5' if region=='PFC' else '6'
 savefigs = True
 
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
+
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
 #differentiate the four different arm positions
@@ -97,6 +103,8 @@ SAVE=False #save the results to the 'preprocessed' folder
 LOAD=True #load the previously saved results from the 'preprocessed' folder
 
 if RECALCULATE: 
+    
+    allclusters = pd.read_csv('preprocessed/AllFiringProperties.csv')
     
     #initialize variables
     for pred in predictioncats:
@@ -221,9 +229,12 @@ if RECALCULATE:
                 stdscluster.append( np.std(spiketimesclustertrial) )
             
             """ get the cluster labels from the df file """  
-            file_name = folder+"processed/FiringPropertiesPerCluster.csv"
-            df = pd.read_csv(file_name)
             
+            # cluster properties of this session, from the combined table
+            # ('session' is the index of the date in params['Alldates'])
+            sessionindex = params['Alldates'].index(params['Decodingdates_'+region][SESSION])
+            df = allclusters[(allclusters['animal']==animal) & (allclusters['session']==sessionindex)].reset_index(drop=True)
+                                                                                                       
             if spikeregion =='PFC':
                 clusterindex = np.flatnonzero( df['region'].values!="HC" ) 
             elif spikeregion=='HC':
@@ -231,7 +242,7 @@ if RECALCULATE:
             
             pvals_swr = df['awake_ripplemodulation_pval'][clusterindex].values
             zscore_swr = df['awake_ripplemodulation_zscore'][clusterindex].values
-            z_theta = df['thetaphase_HC_Z'][clusterindex].values
+            z_theta = df['thetaphase_pval_rayleigh'][clusterindex].values
             quallabels = df['quality_label'][clusterindex].values
                          
             clusterlabels_swr =  [['all']] * len(good_clusters_id)
@@ -239,7 +250,7 @@ if RECALCULATE:
             clusterlabels_quality =  [['all']] * len(good_clusters_id)
             for CLUSTER in range(len(good_clusters_id)):
                 
-                if z_theta[CLUSTER]>15:
+                if z_theta[CLUSTER]<0.05:
                     clusterlabels_theta[CLUSTER] = ['all','phaselocked']
                 else:
                     clusterlabels_theta[CLUSTER]=['all','nonphaselocked']
@@ -391,6 +402,7 @@ area = 'all'
 qua = 'good'
 
 predictioncats = ['local','nonpredictive','predictive']
+predictionlabels = ['local','alternative','upcoming']
 ripplemods = ['excited','inhibited','unmodulated']
 edgecolors = ['k','saddlebrown','peru' ] #'r','g']
 offsets = [-0.3,0,0.3]
@@ -414,7 +426,7 @@ for F in range(len(predictioncats)):
         elif ripplemods[SWR] =='unmodulated':
             plt.bar(F+offsets[SWR],tempmean,yerr=tempsem,width=width,fill=False,edgecolor=edgecolors[F],alpha=0.5)
 
-plt.xticks(np.arange(len(predictioncats)),predictioncats)
+plt.xticks(np.arange(len(predictioncats)),predictionlabels)
 plt.ylim(-0.2,0.6)
 plt.ylabel('Spike rate (z-score)')
 if savefigs:

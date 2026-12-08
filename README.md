@@ -2,7 +2,7 @@
 
 Analysis code for:
 
-> den Bakker, H. & Kloosterman, F. (2025) Neurons in the medial prefrontal cortex are involved in spatial tuning and signaling upcoming choice independently from hippocampal sharp-wave ripples. eLife, doi: 10.7554/eLife.104254.2.
+> den Bakker, H. & Kloosterman, F. (2025) Neurons in the medial prefrontal cortex that are not modulated by hippocampal sharp-wave ripples show stronger spatial tuning and choice-related activity. eLife, doi: 10.7554/eLife.104254.
 
 Simultaneous Neuropixels 1.0 recordings from rat medial prefrontal cortex (dorsal and ventral) and dorsal hippocampus (CA1) during a plus-maze rule-switching task.
 
@@ -78,4 +78,4 @@ GNU General Public License v3.0 (GPL-3.0), the same license as the bundled `fkla
 
 ## Citation
 
-If you use this code, please cite the paper above and the code archive: [Zenodo DOI].
+If you use this code, please cite the paper above.

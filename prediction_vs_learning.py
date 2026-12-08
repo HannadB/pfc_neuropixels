@@ -25,11 +25,18 @@ from scipy.stats.stats import pearsonr
 #%% settings 
 
 animals = ["Andy","Collin","Eric","Felix","Ignacio"]
-region='PFC'
+region='PFC' #decoding region ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
 savefigs = True
+figurenumber = '4' if region=='PFC' else 'S4'
+
+#plot all figures with larger axis labels
+import matplotlib as mpl
+mpl.rcParams['axes.labelsize'] = 15
+mpl.rcParams['xtick.labelsize'] = 15
+mpl.rcParams['ytick.labelsize'] = 15
 
 indextype = 'awake'
 narms = settings['narms']
@@ -280,6 +287,7 @@ plt.figure(dpi=400,figsize=(2.5,5))
 plt.title('Shift between real and decoded direction, '+region)
 
 rules = ['Allo','Cue']
+rulelabels = ['allocentric','cue-based']
 colors= ['Navy','Darkorange']
 
 for R in range(len(rules)):
@@ -295,13 +303,13 @@ for R in range(len(rules)):
         M,SEM,teststr = utilities.simplestats([np.hstack(tempvars)],statstype='onesample',usetest='nonparametric',popmean=0)
         print(rules[R]+' lag in trials: '+M[0]+', '+SEM[0]+'; '+teststr)
 
-plt.xticks(np.arange(len(rules)),rules)
+plt.xticks(np.arange(len(rules)),rulelabels)
 plt.axhline(0,color='grey',linestyle='--')
 plt.ylim(-40,40)
 plt.xlim(-0.3,1.3)
 
 if savefigs:
-    plt.savefig(figurefolder+'Fig_4c.svg')
+    plt.savefig(figurefolder+'Fig_'+figurenumber+'c.svg')
 plt.show()    
 
 #print the results for both rules together
