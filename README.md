@@ -10,7 +10,7 @@ Simultaneous Neuropixels 1.0 recordings from rat medial prefrontal cortex (dorsa
 
 | What | Where |
 |---|---|
-| Kilosort output and decoders per session | [Harvard Dataverse DOI] |
+| Kilosort output and decoders per session | Harvard Dataverse: https://doi.org/10.7910/DVN/0IQ7GV |
 | Intermediate results used to make the figures (`.csv`, `.pkl`) | `preprocessed/` in this repository |
 
 ## Installation
