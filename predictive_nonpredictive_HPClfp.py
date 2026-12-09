@@ -31,6 +31,8 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
+np.random.seed(0) #lock the random distribution so the monte-carlo stats are the same every time
+
 region='PFC' #region for decoded segments ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
@@ -318,11 +320,8 @@ for plotv in plotvars:
             #K,pval = scistats.kstest(tempmean,shuffledmean) #(tempmean,localhist)
             print(plotv+' histogram, '+predictioncats[P]+', real: '+M[0]+', '+SEM[0]+', shuffled: '+M[1]+', '+SEM[1]+', '+pstring)
         elif plotv=='theta':
-            #comparison of the curve
-            print('stats a bit slow')
-            # U, pval = utilities.watson_u2_test(np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_real']),
-            #                         np.vstack(vars()['allthetaphase_'+pred+'_'+area+'_shuffled']))
-            # print(plotv+' histogram, '+predictioncats[P]+', Watsons U² two-sample test: U²='+str(round(U,2))+', p='+str(round(pval,3))[1:])
+            print('stats calculated below')
+
     print(' ')
     
     if savefigs:
