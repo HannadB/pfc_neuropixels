@@ -43,6 +43,7 @@ Most figure scripts have three flags at the top:
 |---|---|---|
 | 1b–d | `01_Overview_figure.py` | needs per-session data |
 | 2a–h | `Firingproperties_plot.py` (plots), `Firingproperties_stats.py` (statistics) | `AllFiringProperties.csv` | 
+| 2b | `Fig2b_swr_modulation_traces.py` | `processed/awake/ripple_modulationPFC.hdf5` in every data folder (see dataset https://doi.org/10.7910/DVN/0IQ7GV) | 
 | 3a | `Firingproperties_plot.py` | `AllFiringProperties.csv` |
 | 3b–f | `Firingproperties_plot.py`, `Firingproperties_stats.py` | `AllFiringProperties.csv` | 
 | 4b, S4b | `prediction_accuracy.py` | `prediction_accuracy.pkl`, `HCprediction_accuracy.pkl` |
