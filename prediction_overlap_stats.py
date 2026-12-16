@@ -44,11 +44,14 @@ with open("preprocessed/prediction_overlap_between_regions.pkl", "rb") as f:
 rng = np.random.default_rng(SEED)
 hc_sessions = labels["HC"][AREA]
 
+# draw the circular shifts once per session, so that all decoders and categories
+# use the same shuffles, independent of loop order
+session_shifts = [rng.integers(1, len(hc), size=N_SHUFFLES) for hc in hc_sessions]
 
 def pstring(p):
     returnstring = "p=" + "{0:.3f}".format(p)[1:]
     if p>=1.0:
-        returnstring = "p>1.0"
+        returnstring = "p>.999"
     if p < 0.001:
         returnstring = "p<.001"
     return returnstring
@@ -64,9 +67,8 @@ for label, name in CATEGORIES:
     
         real, shuffled = [], []
         
-        for hc, pfc in zip(hc_sessions, labels[decoder][AREA]):
+        for hc, pfc, shifts in zip(hc_sessions, labels[decoder][AREA], session_shifts):
             real.append(100 * np.mean((hc == label) & (pfc == label)))
-            shifts = rng.integers(1, len(hc), size=N_SHUFFLES)
             shuffled.append(np.mean([100 * np.mean((np.roll(hc, s) == label) & (pfc == label)) for s in shifts]))
         real, shuffled = np.array(real), np.array(shuffled)
         n = len(real)
