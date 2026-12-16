@@ -46,7 +46,12 @@ hc_sessions = labels["HC"][AREA]
 
 
 def pstring(p):
-    return "p<.001" if p < 0.001 else "p=" + "{0:.3f}".format(p)[1:]
+    returnstring = "p=" + "{0:.3f}".format(p)[1:]
+    if p>=1.0:
+        returnstring = "p>1.0"
+    if p < 0.001:
+        returnstring = "p<.001"
+    return returnstring
 
 
 def sem(x):
