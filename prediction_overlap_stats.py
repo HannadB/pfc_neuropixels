@@ -34,7 +34,9 @@ N_SHUFFLES = 500
 SEED = 0  # fixed seed, so the shuffled values are reproducible
 
 CATEGORIES = [("L", "local"), ("N", "alternative choice"), ("P", "upcoming choice")]
-DECODERS = ["PFC", "SWR-modulated", "SWR-unmodulated", "SWR-excited", "SWR-inhibited"]
+DECODERS = ["PFC", "SWR-modulated", "SWR-unmodulated"]
+
+n_comparisons = len(CATEGORIES) * len(DECODERS)
 
 with open("preprocessed/prediction_overlap_between_regions.pkl", "rb") as f:
     labels = pickle.load(f)["alltimepoints"]
@@ -50,26 +52,32 @@ def pstring(p):
 def sem(x):
     return np.std(x) / np.sqrt(len(x))
 
-
-for decoder in DECODERS:
-    print(f"\n===== hippocampus vs mPFC ({decoder} decoder) =====")
-    for label, name in CATEGORIES:
+for label, name in CATEGORIES:
+    print("===== hippocampus vs mPFC, "+name+" =====")
+    
+    for decoder in DECODERS:
+    
         real, shuffled = [], []
+        
         for hc, pfc in zip(hc_sessions, labels[decoder][AREA]):
             real.append(100 * np.mean((hc == label) & (pfc == label)))
             shifts = rng.integers(1, len(hc), size=N_SHUFFLES)
             shuffled.append(np.mean([100 * np.mean((np.roll(hc, s) == label) & (pfc == label)) for s in shifts]))
         real, shuffled = np.array(real), np.array(shuffled)
         n = len(real)
-
+        
+        #for normal distributions use a parametric test
         if stats.shapiro(real - shuffled).pvalue >= 0.05:
             t, p = stats.ttest_rel(real, shuffled)
-            test = f"paired samples t-test: t({n - 1})={t:.2f}, {pstring(p)}"
-        else:
+            corrected_p = p * n_comparisons #Bonferoni correction
+            test = f"paired samples t-test: t({n - 1})={t:.2f}, {pstring(corrected_p)}"
+        else: #otherwise, use a non-parametric test
             res = stats.wilcoxon(real, shuffled)
-            test = f"Wilcoxon signed-rank test: W={res.statistic:.0f}, N={n} sessions, {pstring(res.pvalue)}"
+            corrected_p = res.pvalue * n_comparisons #Bonferoni correction
+            test = f"Wilcoxon signed-rank test: W={res.statistic:.0f}, N={n} sessions, {pstring(corrected_p)}"
 
         print(
-            f"overlap {name}: M={real.mean():.2f}% of decoded time bins, SEM={sem(real):.2f} "
+            f"{decoder} decoder: M={real.mean():.2f}% of decoded time bins, SEM={sem(real):.2f} "
             f"[shuffled: M={shuffled.mean():.2f}%, SEM={sem(shuffled):.2f}]; {test}"
         )
+    print(' ')

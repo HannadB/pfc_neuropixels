@@ -25,7 +25,7 @@ from scipy.stats.stats import pearsonr
 #%% settings 
 
 animals = ["Andy","Collin","Eric","Felix","Ignacio"]
-region='HC' #decoding region ('PFC' or 'HC')
+region='PFC' #decoding region ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
