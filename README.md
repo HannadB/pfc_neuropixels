@@ -31,6 +31,8 @@ Run every script from the repository root, for example `python Firingproperties_
 
 The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
 
+The Monte Carlo p-values for Figs. 5d and 6d are based on 1,000 random draws and may differ slightly between runs.
+
 ## Figure → script → data
 
 Most figure scripts have three flags at the top:
