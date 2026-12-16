@@ -39,12 +39,6 @@ mpl.rcParams['axes.labelsize'] = 15
 mpl.rcParams['xtick.labelsize'] = 15
 mpl.rcParams['ytick.labelsize'] = 15
 
-#plot all figures with larger axis labels
-import matplotlib as mpl
-mpl.rcParams['axes.labelsize'] = 15
-mpl.rcParams['xtick.labelsize'] = 15
-mpl.rcParams['ytick.labelsize'] = 15
-
 indextype = 'awake'
 grid_vector=np.arange(0,settings['armlength']*settings['narms'],settings['grid_resolution'])
 #differentiate the four different arm positions

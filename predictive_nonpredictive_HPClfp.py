@@ -99,7 +99,7 @@ if RECALCULATE:
             vars()['SWR_histogram_'+pred+'_'+area]=[]
             vars()['theta_histogram_'+pred+'_'+area]=[]
             vars()['allthetaphase_'+pred+'_'+area]=[]
-            
+
     for animal in animals:
     
         params = utilities.get_parameters(animal)
@@ -220,7 +220,6 @@ if RECALCULATE:
                             vars()['sessionSWR_histogram_'+pred+'_'+area].append( binned_rippletime )
                             vars()['sessiontheta_histogram_'+pred+'_'+area].append( binned_thetaphase )
                             vars()['sessiontheta_'+pred+'_'+area].append( HCtheta_phase[closestthetatime] )
-                            
                             
             for pred in predictioncats:
                 for area in mazeareas:

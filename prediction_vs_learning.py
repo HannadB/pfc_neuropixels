@@ -25,7 +25,7 @@ from scipy.stats.stats import pearsonr
 #%% settings 
 
 animals = ["Andy","Collin","Eric","Felix","Ignacio"]
-region='PFC' #decoding region ('PFC' or 'HC')
+region='HC' #decoding region ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
@@ -79,7 +79,11 @@ LOAD=True #load the previously saved results from the 'preprocessed' folder
 if RECALCULATE: 
     
     plotexamples = False
-
+    
+    """ this in only for tracking the durations of the segments"""
+    predictioncats = ['local','nonpredictive','predictive']
+    for pred in predictioncats:
+        vars()['alldurations_'+pred]=[]
 
     for rule in rules:
         vars()['shift_'+rule]=[]
@@ -144,7 +148,8 @@ if RECALCULATE:
                         findarms[POS] = arm_segments_index[  int(np.flatnonzero( [ arm_segments[ARM].contains(pos)[0][0] for ARM in range(len(arm_segments)) ] )) ]
                 endarm = int(findarms[np.flatnonzero(~np.isnan(findarms))[-1]]) #the last non-nan is the end arm
                 endarmindex = np.flatnonzero(findarms==endarm)[0] #the first instance of actually going in this arm
-    
+                
+                
                 if endarm not in goalarms:
                     endarm = np.nan # skip straight or back trials
                     decoded=np.nan
@@ -173,6 +178,18 @@ if RECALCULATE:
         
                     #     endarm = goalarms[int(np.flatnonzero(endarm != np.hstack(goalarms)))]
                     #     decoded = goalarms[int(np.flatnonzero(decoded !=  np.hstack(goalarms)))]
+                    
+                    """ to get the durations of the decoded segments """
+                    startarm = int(findarms[np.flatnonzero(~np.isnan(findarms))[0]])
+                    notendarm = goalarms[ int(np.flatnonzero(np.hstack(goalarms)!=endarm)) ]
+                    temparms =[startarm,notendarm,endarm] #local, nonpredictive,predictive
+                    temprepresentations = np.vstack([ summed_posterior[ARM][0:endarmindex] for ARM in temparms ]) 
+
+                    for A,pred in enumerate(predictioncats): #local, nonpredictive,predictive
+
+                        prediction_segments = fklab.segments.Segment.fromlogical( temprepresentations[A]>0.5,timebins[0:endarmindex] )
+                        prediction_segments = prediction_segments[np.flatnonzero(prediction_segments.duration>0)]
+                        vars()['alldurations_'+pred].append( prediction_segments.duration )
                         
                 sessionlearning.append( endarm )
                 sessionpredicted.append( decoded )
@@ -258,29 +275,40 @@ if RECALCULATE:
 
 statsfolder = 'preprocessed/'
 filename = statsfolder+"prediction_vs_learning.pkl" if region=='PFC' else statsfolder+"HCprediction_vs_learning.pkl"
+filenamedurations = statsfolder+"prediction_durations.pkl" if region=='PFC' else statsfolder+"HCprediction_durations.pkl"
 
 # save the obtained lists
 if SAVE:
     rules = ['Allo','Cue']
-    
     alldict=dict()
-    
     for rule in rules:
         alldict[rule]={'shift': vars()['shift_'+rule] }
-    
     with open(filename, "wb") as file:
         pickle.dump(alldict, file)
+    
+    #also save the durations of all local, nonpredictive and predictive segments
+    predictioncats = ['local','nonpredictive','predictive']
+    durationsdict=dict()
+    for pred in predictioncats:
+        durationsdict[pred]={'durations': vars()['alldurations_'+pred] }
+    with open(filenamedurations, "wb") as file:
+        pickle.dump(durationsdict, file)
         
 # load the lists that were previously saved
 if LOAD:
     rules = ['Allo','Cue']
-    
     with open(filename, "rb") as file:
         alldict = pickle.load(file)
-    
     for rule in rules:
         vars()['shift_'+rule] = alldict[rule]['shift']
     
+    #also load the durations of all local, nonpredictive and predictive segments
+    predictioncats = ['local','nonpredictive','predictive']
+    with open(filenamedurations, "rb") as file:
+        durationsdict = pickle.load(file)
+    for pred in predictioncats:
+        vars()['alldurations_'+pred] = durationsdict[pred]['durations']
+
 #%% plot
 
 plt.figure(dpi=400,figsize=(2.5,5))
@@ -315,4 +343,40 @@ plt.show()
 #print the results for both rules together
 M,SEM,teststr = utilities.simplestats([np.hstack(( vars()['shift_Allo'], vars()['shift_Cue'] ))],statstype='onesample',popmean=0)
 print('Overall lag in trials: '+M[0]+', '+SEM[0]+'; '+teststr)
+
+#%% plot the durations of the local and non-local segments
+
+plt.figure(dpi=400, figsize=(2.5, 5))
+plt.title('Durations of the segments, ' + region)
+
+predictioncats = ['local', 'nonpredictive', 'predictive']
+xlabels = ['local', 'alternative', 'upcoming']
+
+allvalues = []
+descriptives = {}
+
+print(f"\n{region} segment durations (ms)")
+print(f"{'segment type':<14}{'n segments':>12}{'median':>8}{'IQR':>12}{'p95/p99':>12}{'range':>14}{'>500 ms':>9}")
+
+for pred, label in zip(predictioncats, xlabels):
+    d = np.hstack(vars()['alldurations_' + pred]) * 1000          # s -> ms
+    allvalues.append(d)
+
+    q25, med, q75, p95, p99 = np.percentile(d, [25, 50, 75, 95, 99])
+    descriptives[label] = dict(n=len(d), median=med, q25=q25, q75=q75,
+                               p95=p95, p99=p99, min=d.min(), max=d.max(),
+                               frac_over_500ms=np.mean(d > 500))
+    print(f"{label:<14}{len(d):>12,}{med:>8.0f}{f'{q25:.0f}-{q75:.0f}':>12}"
+          f"{f'{p95:.0f}/{p99:.0f}':>12}{f'{d.min():.0f}-{d.max():,.0f}':>14}"
+          f"{100 * np.mean(d > 500):>8.2f}%")
+
+boxplot = plt.boxplot(allvalues)
+
+plt.xticks([1, 2, 3], xlabels)
+plt.xlim(0, len(predictioncats) + 1)
+plt.ylabel('Duration (ms)')
+plt.yscale('log')
+plt.tick_params('x', rotation=90)
+plt.show() 
+
         
