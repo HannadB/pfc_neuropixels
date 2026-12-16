@@ -18,7 +18,7 @@ import h5py
 import fklab.utilities.yaml as yaml
 import fklab.geometry.shapes
 from pathlib import Path
-import scipy.stats as scistats
+#import scipy.stats as scistats
 import fklab.statistics.circular.circular as circstats
 
 import warnings
@@ -31,9 +31,7 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-np.random.seed(0) #lock the random distribution so the monte-carlo stats are the same every time
-
-region='PFC' #region for decoded segments ('PFC' or 'HC')
+region='HC' #region for decoded segments ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
@@ -277,7 +275,7 @@ if LOAD:
 area = 'all'
 predictioncats = ['nonpredictive','predictive']
 plotvars = ['theta','SWR']
-edgecolors=['saddlebrown','peru' ]#'r','g']
+edgecolors=['saddlebrown','peru' ]
 
 for plotv in plotvars:
  
@@ -294,7 +292,6 @@ for plotv in plotvars:
         pred = predictioncats[P]
         
         tempvars = np.vstack( vars()[plotv+'_histogram_'+pred+'_'+area+'_real'] )
-        #tempvars = tempvars[ np.flatnonzero(~np.isnan(tempvars)) ] #temove NaNs
         tempmean = np.mean(tempvars,axis=0)
         tempsem=np.std(tempvars)/np.sqrt(tempvars.shape[0])
         
@@ -315,14 +312,10 @@ for plotv in plotvars:
         ax[P].errorbar(xtemp,shuffledmean,yerr=shuffledsem,marker='o',color='k',alpha=0.2 )
         if plotv=='SWR':    
             #comparison of bin 0
-            M,SEM,pstring = utilities.simplestats(values=[tempvars[:,10],shuffledvars[:,10]])
-            #K,pval = scistats.kstest(tempmean,shuffledmean) #(tempmean,localhist)
+            binzero = np.flatnonzero(xtemp>0)[0]
+            M,SEM,pstring = utilities.simplestats(values=[tempvars[:,binzero],shuffledvars[:,binzero]])
             print(plotv+' histogram, '+predictioncats[P]+', real: '+M[0]+', '+SEM[0]+', shuffled: '+M[1]+', '+SEM[1]+', '+pstring)
-        elif plotv=='theta':
-            print('stats calculated below')
 
-    print(' ')
-    
     if savefigs:
         figurepanel = 'a' if plotv=='SWR' else 'c'
         plt.savefig(figurefolder+'Fig_'+figurenumber+figurepanel+'.svg')
@@ -335,17 +328,11 @@ for plotv in plotvars:
 area = 'all'
 predictioncats = ['nonpredictive','predictive']
 plotv = 'theta'
-edgecolors=['saddlebrown','peru' ] #['r','g']
-
-statsmeasure = 'rbar' #rayleigh, rayleigh_normalized, kuiper, kappa, HR
+edgecolors=['saddlebrown','peru' ]
 
 bins = np.linspace(range_theta[0],range_theta[1],num=nbins_theta+1)
 centerbins = bins[0:-1] + np.diff(bins)[0]/2
 width = np.diff(bins)[0]
-
-values=[]
-
-allsamples = vars()['allthetaphase_'+pred+'_'+area+'_real']
 
 for P in range(len(predictioncats)):
     
@@ -368,63 +355,6 @@ for P in range(len(predictioncats)):
         plt.savefig(figurefolder+'Fig_'+figurenumber+'d_left_'+pred+'.svg')
         
     plt.show()
- 
-    #get the circular uniformity per session
-    stats=[]
-
-    for SESSION in range(len(allsamples)):
-        
-        sessionsamples = np.hstack( vars()['allthetaphase_'+pred+'_'+area+'_real'][SESSION] )
-        
-        binned_sessionsamples,_ = np.histogram(sessionsamples, bins=nbins_theta, range=range_theta)
-        normalized_samples = binned_sessionsamples / np.sum(binned_sessionsamples) * 100
-        
-        if statsmeasure=='rayleigh':
-            pval,stat = circstats.rayleigh(sessionsamples)
-        elif statsmeasure=='rayleigh_normalized':    
-            pval,stat = utilities.rayleigh(centerbins,normalized_samples)
-        elif statsmeasure=='kuiper':
-            pval,stat = circstats.kuiper(sessionsamples)
-        elif statsmeasure=='kappa':    
-            pval,stat = utilities.rayleigh_shuffle(sessionsamples,Nshuffle=1,test='Kappa')
-        elif statsmeasure=='HR':
-            pval,stat = utilities.HRtest(sessionsamples,Nshuffle=1)
-        elif statsmeasure=='rbar':
-            mu,stat,ci = circstats.mean(sessionsamples)
-        
-        stats.append( stat )
-    values.append( np.hstack(stats) )  
-
-plt.figure(dpi=400,figsize=(2.5,5))
-plt.title('phase locking of predictive and non-predictive segments')
-for P in range(len(predictioncats)):
-
-    tempvars = values[P]
-    tempmean = np.mean(tempvars,axis=0)
-    tempsem=np.std(tempvars)/np.sqrt(len(tempvars))
-    
-    plt.bar(P,tempmean,yerr=tempsem,color=edgecolors[P],edgecolor='k',alpha=0.5)
-    
-plt.xticks(np.arange(2),predictioncats)
-plt.ylim(0,0.25)
-plt.ylabel(statsmeasure)
-plt.show()
-
-#print stats
-Means,SEMs,teststr = utilities.simplestats(values,statstype='paired')
-print('stats phase locking of predictive segments, '+region+' decoding')
-print(statsmeasure+' '+predictioncats[0]+' segments: '+Means[0]+', '+SEMs[0]+', '+statsmeasure+' '+predictioncats[1]+' segments: '+Means[1]+', '+SEMs[1]+', '+teststr )
-print(' ')
-
-vars()['values_'+region] = values.copy()
-
-#%% HPC vs mPFC
-
-#print stats
-Means,SEMs,teststr = utilities.simplestats([np.hstack(vars()['values_HC']),np.hstack(vars()['values_PFC'])],statstype='independent')
-print('stats phase locking of non-local representations, HPC vs mPFC')
-print('rbar hippocampus: '+Means[0]+', '+SEMs[0]+', rbar mPFC: '+Means[1]+', '+SEMs[1]+', '+teststr )
-print(' ')
 
 #%% plot the real and shuffled results for the circular uniformity of all samples
 
@@ -437,79 +367,51 @@ bins = np.linspace(range_theta[0],range_theta[1],num=nbins_theta+1)
 centerbins = bins[0:-1] + np.diff(bins)[0]/2
 width = np.diff(bins)[0]
 
-statsmeasure = 'rayleigh_normalized' #rayleigh, rayleigh_normalized, kuiper, kappa, HR
-
 Nshuffle=1000
 
 fig,ax = plt.subplots(1,2,sharey=True,dpi=400,figsize=(2.5,5))
 plt.suptitle(region+' phase locking of predictive and non-predictive segments')
 
-for P in range(len(predictioncats)):
-    
-    pred = predictioncats[P]
-    
-    allsamples = np.vstack( vars()['allthetaphase_'+pred+'_'+area+'_real'] )
-    
-    #binned_samples,_ = np.histogram(allsamples, bins=nbins_theta, range=range_theta)
+rng = np.random.default_rng(500) # set a fixed random seed
+
+for P,pred in enumerate(predictioncats):
+
     binned_samples = np.mean( vars()['theta_histogram_'+pred+'_'+area+'_real'] , axis=0)
     normalized_samples = binned_samples / np.sum(binned_samples) * 100
         
-    #get the circular uniformity stat for this session
-    if statsmeasure=='rayleigh':
-        _,stat = circstats.rayleigh(allsamples)
-    elif statsmeasure=='rayleigh_normalized':   
-        _,stat = utilities.rayleigh(centerbins,normalized_samples)
-    elif statsmeasure=='kuiper':
-        _,stat = circstats.kuiper(allsamples)
-    elif statsmeasure=='kappa':    
-        stat, _, _ = scistats.vonmises.fit(allsamples)
-    elif statsmeasure=='rbar':
-        _,stat,_ = circstats.mean(allsamples)
-            
+    #get the circular uniformity stat for this session 
+    _,stat = utilities.rayleigh(centerbins,normalized_samples)
+
     random_scores=[]
     for N in range(Nshuffle):
         
         #make the random samples match the way the histogram was obtained
         #for each session, add an average histogram of the length of samples from that session
-        if statsmeasure=='rayleigh_normalized':
-            random_samples = []
-            for SESSION in range(len(vars()['allthetaphase_'+pred+'_'+area+'_real'] )):
-                    
-                lensamples = len(vars()['allthetaphase_'+pred+'_'+area+'_real'][SESSION]) #len(allsamples)
-                random_array = 2*np.pi*np.random.rand(lensamples) - np.pi # uniformly distributed on [0,2*pi]
+        random_samples = []
+        for SESSION,sessionphases in enumerate(vars()['allthetaphase_'+pred+'_'+area+'_real']):
                 
-                binned_samples,_ = np.histogram(random_array, bins=nbins_theta, range=range_theta)
-                random_samples.append( binned_samples / np.sum(binned_samples) * 100 )
-            random_samples = np.mean( random_samples, axis=0)
-        else:
-            random_samples = 2*np.pi*np.random.rand(len(allsamples)) - np.pi
+            lensamples = len(sessionphases)
+            random_array = rng.uniform(-np.pi, np.pi, size=lensamples)
             
-            
-        if statsmeasure=='rayleigh':
-            _,rs = circstats.rayleigh(random_samples)
-        elif statsmeasure=='rayleigh_normalized':   
-            _,rs = utilities.rayleigh(centerbins,random_samples)
-        elif statsmeasure=='kuiper':
-            _,rs = circstats.kuiper(random_samples)
-        elif statsmeasure=='kappa':
-            rs, _, _ = scistats.vonmises.fit(random_samples)
-        elif statsmeasure=='rbar':
-            _,rs,_ = circstats.mean(random_samples)
-           
+            binned_samples,_ = np.histogram(random_array, bins=nbins_theta, range=range_theta)
+            random_samples.append( binned_samples / np.sum(binned_samples) * 100 )
+        
+        random_samples = np.mean( random_samples, axis=0)
+        _,rs = utilities.rayleigh(centerbins,random_samples)
         random_scores.append( rs )
 
     # compute Monte-Carlo p-value
     pval = ( np.sum(random_scores>=stat) + 1. ) / (Nshuffle+1)
         
-    binnedsamples,_ = np.histogram(random_scores, density=True)
+    random_hist,_ = np.histogram(random_scores, density=True)
 
-    ax[P].plot(np.max(binnedsamples)/2,stat,color=edgecolors[P],markeredgecolor='k',alpha=1,marker='o',markersize=7.5)
+    ax[P].plot(np.max(random_hist)/2,stat,color=edgecolors[P],markeredgecolor='k',alpha=1,marker='o',markersize=7.5)
     ax[P].hist(random_scores,color='k',alpha=0.5,density=True,edgecolor='k', orientation='horizontal')
     ax[P].set_title('p='+str(round(pval,3)))
     
-    ax[P].set_xticks([np.max(binnedsamples)/2])
+    ax[P].set_xticks([np.max(random_hist)/2])
     ax[P].set_xticklabels([pred])
-    ax[P].set_ylabel(statsmeasure)
+    ax[P].set_ylabel('Rayleighs Z')
     
     #print stats
     lowerbound= int(Nshuffle*0.025)
@@ -520,9 +422,6 @@ for P in range(len(predictioncats)):
     print('shuffled population M='+'{0:.2f}'.format(np.mean(random_scores))+', CI=['+'{0:.2f}'.format(CI[0])+', '+'{0:.2f}'.format(CI[1])+'], '+pstring)
     
 ax[1].yaxis.set_visible(False)
-    
-#plt.xticks(np.arange(2),predictioncats)
-#plt.ylim(0,0.15)
 
 if savefigs:
     plt.savefig(figurefolder+'Fig_'+figurenumber+'d_right.svg')
