@@ -18,18 +18,18 @@ Simultaneous Neuropixels 1.0 recordings from rat medial prefrontal cortex (dorsa
 Open a terminal (Linux/macOS) or an Anaconda Prompt (Windows), go to the repository folder and run:
 
 ```
+cd path/to/your/pfc_neuropixels
 conda env create -f environment.yml
 conda activate pfc_neuropixels
 spyder
 ```
 
-In Spyder, set the working directory to the repository folder.
+In Spyder, set the working directory to the repository folder (`Tools > Preferences > Current working directory`) or create a project (`Projects > New project`). Paths to `configs/`, `preprocessed/` and `fklab/` are relative to the root. 
 
 The Kloosterman lab toolbox `fklab` (v1.11.0) is included in the `fklab/` folder, so it doesn't need to be installed separately (see `fklab/README.md`).
 
-Run every script from the repository root, for example `python Firingproperties_stats.py`. Paths to `configs/`, `preprocessed/` and `fklab/` are relative to the root. 
-
-The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
+The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data.
+To use the per-session data, download the folders from https://doi.org/10.7910/DVN/0IQ7GV and set >topfolder: `path/to/sessions` for every animal in `configs/config.yaml`
 
 ## Figure → script → data
 
