@@ -31,8 +31,6 @@ Run every script from the repository root, for example `python Firingproperties_
 
 The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data, a path set in `configs/config.yaml`, and the lab's decoder library `compressed_kde` (`fklab.decode`), which isn't included.
 
-The Monte Carlo p-values for Figs. 5d and 6d are based on 1,000 random draws and may differ slightly between runs.
-
 ## Figure → script → data
 
 Most figure scripts have three flags at the top:
@@ -43,15 +41,15 @@ Most figure scripts have three flags at the top:
 
 | Figure | Script | Data in `preprocessed/` |
 |---|---|---|
-| 1b–d | `01_Overview_figure.py` | needs per-session data |
+| 1b–d | `01_Overview_figure.py` | needs per-session data (see dataset https://doi.org/10.7910/DVN/0IQ7GV) |
 | 2a–h | `Firingproperties_plot.py` (plots), `Firingproperties_stats.py` (statistics) | `AllFiringProperties.csv` | 
 | 2b | `Fig2b_swr_modulation_traces.py` | `processed/awake/ripple_modulationPFC.hdf5` in every data folder (see dataset https://doi.org/10.7910/DVN/0IQ7GV) | 
 | 3a | `Firingproperties_plot.py` | `AllFiringProperties.csv` |
 | 3b–f | `Firingproperties_plot.py`, `Firingproperties_stats.py` | `AllFiringProperties.csv` | 
 | 4b, S4b | `prediction_accuracy.py` | `prediction_accuracy.pkl`, `HCprediction_accuracy.pkl` |
 | 4c | `prediction_vs_learning.py` | `prediction_vs_learning.pkl`, `HCprediction_vs_learning.pkl` | 
-| 4d | `prediction_distribution_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` |
-| 4e | `prediction_overlap_stats.py` (rebuilt from the saved outputs; the original script was lost) | `prediction_overlap_between_regions.pkl` | 
+| 4d | `prediction_distribution.py` | `prediction_distribution.pkl`, `prediction_distribution_SWR-*.pkl` |
+| 4e | `prediction_overlap.py` | `prediction_overlap_between_regions.pkl` | 
 | 5a, 5c–d | `predictive_nonpredictive_HPClfp.py` (`region='PFC'`) | `prediction_HPC_LFP.pkl` | 
 | 5b | `predictive_nonpredictive_spiking.py` (`region='PFC'`) | `predictive_spikerates.pkl` | 
 | 6a, 6c–d | `predictive_nonpredictive_HPClfp.py` (`region='HC'`) | `HCprediction_HPC_LFP.pkl` | 

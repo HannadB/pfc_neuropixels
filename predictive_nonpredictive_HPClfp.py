@@ -19,7 +19,8 @@ import fklab.utilities.yaml as yaml
 import fklab.geometry.shapes
 from pathlib import Path
 #import scipy.stats as scistats
-import fklab.statistics.circular.circular as circstats
+#import fklab.statistics.circular.circular as circstats
+import os
 
 import warnings
 warnings.filterwarnings("ignore")
@@ -31,7 +32,7 @@ see how they time-lock to hippocampal LFP: SWRs and theta phase """
 
 animals = ["Andy","Collin","Dave","Eric","Felix","Ignacio"]
 
-region='HC' #region for decoded segments ('PFC' or 'HC')
+region='PFC' #region for decoded segments ('PFC' or 'HC')
 settings = utilities.get_decodingsettings(region)
 
 figurefolder = 'figures/'
@@ -83,6 +84,8 @@ range_SWR = [-2,2] #number of seconds around the segment to look for ripples
 nbins_theta = 20 
 range_theta = [-np.pi,np.pi]
 
+shuffling = ['real','shuffled']
+
 #%% loop through all animals
 
 RECALCULATE=False #whether to calculate from scratch (time consuming)
@@ -94,12 +97,13 @@ if RECALCULATE:
     #histogram of SWR occurrence
     for pred in predictioncats:
         for area in mazeareas:
-            vars()['SWR_histogram_'+pred+'_'+area]=[]
-            vars()['theta_histogram_'+pred+'_'+area]=[]
-            vars()['allthetaphase_'+pred+'_'+area]=[]
-
+            for sh in shuffling:
+                vars()['SWR_histogram_'+pred+'_'+area+'_'+sh]=[]
+                vars()['theta_histogram_'+pred+'_'+area+'_'+sh]=[]
+                vars()['allthetaphase_'+pred+'_'+area+'_'+sh]=[]
+            
     for animal in animals:
-    
+
         params = utilities.get_parameters(animal)
         
         for SESSION in range(len(params['Decodingdates_'+region])):
@@ -107,9 +111,11 @@ if RECALCULATE:
             #initialize variables for this session                   
             for pred in predictioncats:
                 for area in mazeareas:
-                    vars()['sessionSWR_histogram_'+pred+'_'+area]=[]
-                    vars()['sessiontheta_histogram_'+pred+'_'+area]=[]
-                    vars()['sessiontheta_'+pred+'_'+area]=[]
+                    for sh in shuffling:
+                        vars()['sessionSWR_histogram_'+pred+'_'+area+'_'+sh]=[]
+                        vars()['sessiontheta_histogram_'+pred+'_'+area+'_'+sh]=[]
+                        vars()['sessiontheta_'+pred+'_'+area+'_'+sh]=[]
+                        # vars()['sessionSWR_'+pred+'_'+area+'_'+sh]=[]
                     
             # Get the right folders
             date = params['Decodingdates_'+region][SESSION]
@@ -126,30 +132,41 @@ if RECALCULATE:
                 save_folder_region=save_folder
             else: #save the HC results in a separate folder so the results don't get overwritten
                 save_folder_region = folder+"processed/"+indextype+"/"+region+"/"
-            
+
             """load decoded trials"""
-            #load the previously save spike features
-            with open(save_folder_region+"decoded_trials.pkl", "rb") as file:
+            #load the previously saved decoded trials
+            filename = save_folder_region+"decoded_trials.pkl"
+            
+            if not Path(filename).exists():
+                print("no decoded trials "+animal+" session "+str(SESSION))
+                continue
+  
+            with open(filename, "rb") as file:
                 Decoding_data= pickle.load(file)
             posteriors = Decoding_data["posteriors"]
             posterior_timebins = Decoding_data["posterior_timebins"]
             real_positions = Decoding_data["real_positions"]
-            
+
             trialtimes = pd.read_csv(glob(folder + "processed/trialtimes*")[0])
             filenr,fs_glx,glx_recordingtimes = utilities.get_glx_info(params,region,folders)
             sessionnumbers = trialtimes['Session'].values if 'Session' in trialtimes.keys() else np.zeros(len(trialtimes)).astype(int)
             
             with h5py.File(save_folder+'/trials.hdf5', "r") as h5f:
                 trials=fklab.segments.Segment(h5f['trials'][:])
-    
+
             #load ripples (nlx time)    
             with h5py.File(save_folder+'/ripple_segments.hdf5', 'r') as h5f: 
                 ripple_segments = fklab.segments.Segment( h5f['ripple_segments'][:] )
-    
+            ripplespertrial = [ ripple_segments[ trials[TRIAL].contains(ripple_segments.center)[0] ] for TRIAL in range(len(trials)) ]
+            
             """ get the theta phase of hippocampal LFP """
-            HCtheta_time,HCtheta_phase = utilities.get_thetaphasepertrial('HC',params,session_number,sessionnumbers,trials) 
-            HCtheta_time = np.hstack(HCtheta_time) #dont separate by trial
-            HCtheta_phase = np.hstack(HCtheta_phase)
+            if not os.path.isfile(save_folder+'HCtheta.pkl'):
+                print(animal+' '+date+' no HC theta file found')
+                continue
+            with open(save_folder+'HCtheta.pkl', "rb") as file:
+                HCtheta= pickle.load(file)
+            HCtheta_time = HCtheta['HCtheta_time']
+            HCtheta_phase = HCtheta['HCtheta_phase'] 
             
             """ get the maze areas per position """
             ## Maze data
@@ -165,10 +182,13 @@ if RECALCULATE:
             ypos = pd.Series(xypos[:,1]).interpolate()
             xypos = np.vstack(( xpos.values, ypos.values )).T
             areas = utilities.get_areas(plusmaze,xypos,size=30)
-                        
-            """ get the prediction segments per category: local, predicted and nonpredicted """                  
+            
+            behavior_time_pertrial = [ behavior_time[ trials[TRIAL].contains(behavior_time)[0]]  for TRIAL in range(len(trials)) ]
+            areas_pertrial = [ areas[ trials[TRIAL].contains(behavior_time)[0]]  for TRIAL in range(len(trials)) ]
+            
+            """ get the prediction segments per category: local, predicted and nonpredicted """ 
             for TRIAL in range(len(posteriors)):
-    
+
                 if trialtimes['Response'][TRIAL]=='N' or trialtimes['Response'][TRIAL]=='B':
                     continue # skip straight or back trials
                 
@@ -189,87 +209,105 @@ if RECALCULATE:
                 
                 notendarm = goalarms[ int(np.flatnonzero(np.hstack(goalarms)!=endarm)) ]
                 temparms =[startarm,notendarm,endarm] #local, nonpredictive,predictive
-    
+
                 endarmindex = np.flatnonzero(findarms==endarm)[0] #the first instance of actually going in this arm
                 summed_posterior = [ np.sum(posteriors[TRIAL][:,posterior_segmentation[ARM]],axis=1) for ARM in range(narms) ]
                 startarmrepresentations = np.vstack([ summed_posterior[ARM][0:endarmindex] for ARM in temparms ])
-     
+
+                """ also create the histograms for a shuffled posteriors matrix """
+                # roll over the position axis (not over time, because the actual end arm is highly represented at the end of the trial)
+                shuffled_posteriors, _ = fklab.utilities.general.randomize( posteriors[TRIAL], axis=1, method='roll' )
+                shuff_summed_posterior = [ np.sum(shuffled_posteriors[:,posterior_segmentation[ARM]],axis=1) for ARM in range(narms) ]
+                shuff_startarmrepresentations = np.vstack([ shuff_summed_posterior[ARM][0:endarmindex] for ARM in temparms ])
+                
                 for A in range(len(temparms)): #local, nonpredictive,predictive
-    
-                    pred = predictioncats[A]
-                    prediction_segments = fklab.segments.Segment.fromlogical( startarmrepresentations[A]>0.5,timebins[0:endarmindex] )
-                    prediction_segments = prediction_segments[np.flatnonzero(prediction_segments.duration>0)]
-                                    
-                    #for every segment check whether it occurred in the start, arm or center of the maze
-                    for SEG in range(len(prediction_segments)):
-                        closesttime = np.argmin( abs(behavior_time-prediction_segments.center[SEG] ))
-                        findarea = np.flatnonzero( [ areas[closesttime] in possib for possib in possibleareas ] )
-                        tempareas = ['all']
-                        if len(findarea)==1:
-                            tempareas.append( mazeareas[int(findarea)+1] )
+                    for sh in ['real','shuffled']:
                         
-                        closestripples = ripple_segments.start - prediction_segments.start[SEG]
-                        (binned_rippletime,_) = np.histogram(closestripples, bins=nbins_SWR, range=range_SWR)
+                        pred = predictioncats[A]
+                        #select the right decoded data: the real startarmrepresentations or the shuffled ones
+                        dec_data = startarmrepresentations if sh=='real' else shuff_startarmrepresentations
                         
-                        closestthetatime = np.argmin(abs(HCtheta_time - prediction_segments.start[SEG]))
-                        (binned_thetaphase,_) = np.histogram(HCtheta_phase[closestthetatime], bins=nbins_theta, range=range_theta)
-                        
-                        for area in tempareas:
-                            vars()['sessionSWR_histogram_'+pred+'_'+area].append( binned_rippletime )
-                            vars()['sessiontheta_histogram_'+pred+'_'+area].append( binned_thetaphase )
-                            vars()['sessiontheta_'+pred+'_'+area].append( HCtheta_phase[closestthetatime] )
+                        prediction_segments = fklab.segments.Segment.fromlogical( dec_data[A]>0.5,timebins[0:endarmindex] )
+                        prediction_segments = prediction_segments[np.flatnonzero(prediction_segments.duration>0)]
+                                        
+                        #for every segment check whether it occurred in the start, arm or center of the maze
+                        for SEG in range(len(prediction_segments)):
+                            closesttime = np.argmin( abs(behavior_time_pertrial[TRIAL]-prediction_segments.center[SEG] ))
+                            findarea = np.flatnonzero( [ areas_pertrial[TRIAL][closesttime] in possib for possib in possibleareas ] )
+                            tempareas = ['all']
+                            if len(findarea)==1:
+                                tempareas.append( mazeareas[int(findarea)+1] )
                             
+                            #look for the closest SWR in this trial
+                            if len(ripplespertrial[TRIAL])>0:
+                                closestripple = np.argmin(abs( prediction_segments.start[SEG] - ripplespertrial[TRIAL].start ))
+                                (binned_rippletime,_) = np.histogram(prediction_segments.start[SEG] - ripplespertrial[TRIAL].start[closestripple], bins=nbins_SWR, range=range_SWR)
+                                #append to the session histogram
+                                for area in tempareas:
+                                    vars()['sessionSWR_histogram_'+pred+'_'+area+'_'+sh].append( binned_rippletime )
+                                    
+                            #look for the closes theta phase:
+                            closestthetatime = np.argmin(abs(HCtheta_time[TRIAL] - prediction_segments.start[SEG]))
+                            (binned_thetaphase,_) = np.histogram(HCtheta_phase[TRIAL][closestthetatime], bins=nbins_theta, range=range_theta)
+                            #append to the session histogram
+                            for area in tempareas:
+                                vars()['sessiontheta_histogram_'+pred+'_'+area+'_'+sh].append( binned_thetaphase )
+                                vars()['sessiontheta_'+pred+'_'+area+'_'+sh].append( HCtheta_phase[TRIAL][closestthetatime] )
+
+            #add the end of the session, average the histograms and add the thetaphase counts
             for pred in predictioncats:
                 for area in mazeareas:
-                    if len(vars()['sessionSWR_histogram_'+pred+'_'+area])>0:
-                        vars()['SWR_histogram_'+pred+'_'+area].append( np.mean( vars()['sessionSWR_histogram_'+pred+'_'+area], axis=0 ) )
-                        vars()['theta_histogram_'+pred+'_'+area].append( np.mean( vars()['sessiontheta_histogram_'+pred+'_'+area], axis=0 ) )
-                        
-                        vars()['allthetaphase_'+pred+'_'+area].append( np.vstack(vars()['sessiontheta_'+pred+'_'+area]) )
-                        
+                    #get the mean of all SWR histograms of this session
+                    if len(vars()['sessionSWR_histogram_'+pred+'_'+area+'_real'])>0 and len(vars()['sessionSWR_histogram_'+pred+'_'+area+'_shuffled'])>0:
+                        for sh in ['real','shuffled']:
+                            vars()['SWR_histogram_'+pred+'_'+area+'_'+sh].append( np.mean( vars()['sessionSWR_histogram_'+pred+'_'+area+'_'+sh], axis=0 ) )
+                    
+                    #get the mean of all theta histograms of this session
+                    if len(vars()['sessiontheta_histogram_'+pred+'_'+area+'_real'])>0 and len(vars()['sessiontheta_histogram_'+pred+'_'+area+'_shuffled'])>0:
+                        for sh in ['real','shuffled']:
+                            vars()['theta_histogram_'+pred+'_'+area+'_'+sh].append( np.mean( vars()['sessiontheta_histogram_'+pred+'_'+area+'_'+sh], axis=0 ) )
+                            vars()['allthetaphase_'+pred+'_'+area+'_'+sh].append( np.vstack(vars()['sessiontheta_'+pred+'_'+area+'_'+sh]) )
+
             print(animal+', session '+str(SESSION)+'/'+str(len(params['Decodingdates_'+region]))+' done')      
 
 
 predictioncats = ['local','nonpredictive','predictive']
 mazeareas = ['all','start','arm','center']
+shuffling = ['real','shuffled']
 
 statsfolder = 'preprocessed/'
 filename = statsfolder+"prediction_HPC_LFP.pkl" if region=='PFC' else statsfolder+"HCprediction_HPC_LFP.pkl"
 
-  
 # save the obtained lists
 if SAVE:
-
     alldict=dict()
     
     for pred in predictioncats:
         alldict[pred]={}
-    
         for area in mazeareas:
-           
-            alldict[pred][area]={'SWR_histogram': vars()['SWR_histogram_'+pred+'_'+area],
-                                 'theta_histogram': vars()['theta_histogram_'+pred+'_'+area],
-                                 'allthetaphase': vars()['allthetaphase_'+pred+'_'+area] }
-    
+            alldict[pred][area]={}
+            for sh in shuffling:
+                alldict[pred][area][sh]={'SWR_histogram': vars()['SWR_histogram_'+pred+'_'+area+'_'+sh],
+                                     'theta_histogram': vars()['theta_histogram_'+pred+'_'+area+'_'+sh],
+                                     'allthetaphase': vars()['allthetaphase_'+pred+'_'+area+'_'+sh] }
+
     with open(filename, "wb") as file:
         pickle.dump(alldict, file)
         
 # load the lists that were previously saved
 if LOAD:
-    
-    shufcats = ['real','shuffled']
-
     with open(filename, "rb") as file:
         alldict = pickle.load(file)
     
     for pred in predictioncats:
         for area in mazeareas:
-            for s in shufcats:
-    
-                vars()['SWR_histogram_'+pred+'_'+area+'_'+s] = alldict[pred][area][s]['SWR_histogram']
-                vars()['theta_histogram_'+pred+'_'+area+'_'+s] = alldict[pred][area][s]['theta_histogram']
-                vars()['allthetaphase_'+pred+'_'+area+'_'+s] = alldict[pred][area][s]['allthetaphase']
-            
+            for sh in shuffling:
+        
+                vars()['SWR_histogram_'+pred+'_'+area+'_'+sh] = alldict[pred][area][sh]['SWR_histogram']
+                vars()['theta_histogram_'+pred+'_'+area+'_'+sh] = alldict[pred][area][sh]['theta_histogram']
+                vars()['allthetaphase_'+pred+'_'+area+'_'+sh] = alldict[pred][area][sh]['allthetaphase']
+                
+
 #%% plot the SWR histograms per segment type
 
 area = 'all'
@@ -360,6 +398,7 @@ for P in range(len(predictioncats)):
 
 area = 'all'
 predictioncats = ['nonpredictive','predictive']
+xlabels = ['alternative','upcoming']
 plotv = 'theta'
 edgecolors=['saddlebrown','peru' ]#'r','g']
 
@@ -410,7 +449,7 @@ for P,pred in enumerate(predictioncats):
     ax[P].set_title('p='+str(round(pval,3)))
     
     ax[P].set_xticks([np.max(random_hist)/2])
-    ax[P].set_xticklabels([pred])
+    ax[P].set_xticklabels([xlabels[P]])
     ax[P].set_ylabel('Rayleighs Z')
     
     #print stats
