@@ -29,7 +29,7 @@ In Spyder, set the working directory to the repository folder (`Tools > Preferen
 The Kloosterman lab toolbox `fklab` (v1.11.0) is included in the `fklab/` folder, so it doesn't need to be installed separately (see `fklab/README.md`).
 
 The figure scripts run with the files in `preprocessed/`, on any operating system. The preprocessing pipeline also needs the per-session data.
-To use the per-session data, download the folders from https://doi.org/10.7910/DVN/0IQ7GV and set >topfolder: `path/to/sessions` for every animal in `configs/config.yaml`
+To use the per-session data, download the folders from https://doi.org/10.7910/DVN/0IQ7GV and set $${\color{blue}topfolder:\space \color{green}'path/to/sessions'}$$ for every animal in `configs/config.yaml`
 
 ## Figure → script → data
 
