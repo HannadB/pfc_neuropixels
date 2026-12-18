@@ -81,4 +81,11 @@ GNU General Public License v3.0 (GPL-3.0), the same license as the bundled `fkla
 
 ## Citation
 
-If you use this code, please cite the paper above.
+If you use this code or data, please cite the paper:
+
+> den Bakker, H. & Kloosterman, F. Neurons in the medial prefrontal cortex that are not
+> modulated by hippocampal sharp-wave ripples show stronger spatial tuning and
+> choice-related activity. *eLife* (2026). https://doi.org/10.7554/eLife.104254
+
+Code: archived on Zenodo, https://doi.org/10.5281/zenodo.25372146 (version used in the paper: v1.0.3)
+Data: Harvard Dataverse, https://doi.org/10.7910/DVN/0IQ7GV
